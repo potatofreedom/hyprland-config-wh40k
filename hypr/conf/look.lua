@@ -37,7 +37,8 @@ hl.config({
             -- рамка одного цвета — акцент обоев. По ней ходит полоса потемнее
             -- (вращение задано в animations.lua), отсюда лёгкое мерцание
             active_border   = { colors = { alpha(c.accent, 0.95), alpha(shade(c.accent, 0.55), 0.95), alpha(c.accent, 0.95) }, angle = 135 },
-            inactive_border = "#ffffff17",
+            -- у остальных окон рамка того же цвета, но приглушённая и без полосы
+            inactive_border = alpha(shade(c.accent, 0.6), 0.6),
         },
         layout        = "dwindle",
         allow_tearing = false,

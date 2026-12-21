@@ -19,6 +19,7 @@ hyprland-config/
 │   └── templates/          # Шаблоны цветовых файлов
 ├── wallust/
 │   └── wallust.toml        # Извлечение 16 цветов из картинки
+├── wallpapers/             # Обои со скриншотов
 ├── fonts/                  # Lucide (иконки панели), Manrope
 ├── kitty/
 │   └── kitty.conf          # Терминал

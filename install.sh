@@ -77,6 +77,9 @@ cp "$SCRIPT_DIR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/"
 cp "$SCRIPT_DIR/fastfetch"/logo*.txt "$HOME/.config/fastfetch/"
 echo -e "  ${BLUE}Fastfetch${NC} config installed"
 
+# Обои со скриншотов; свои с таким же именем не трогаем
+cp -n "$SCRIPT_DIR"/wallpapers/* "$HOME/Pictures/Wallpapers/"
+
 # Starship: ~/.config/starship.toml и starship-kitty.toml пишет theme.py из шаблона
 # (шаг ниже), в цветах обоев; какой из них брать, решает fish/conf.d/prompt.fish
 
@@ -169,7 +172,7 @@ echo -e "  ${PURPLE}Доп. пакеты для тем (если ещё не у�
 echo -e "  ${YELLOW}yay -S catppuccin-gtk-theme-mocha kvantum-theme-catppuccin-git wallust${NC}"
 echo ""
 echo -e "  ${PURPLE}Следующие шаги:${NC}"
-echo "  1. Положи обои в ~/Pictures/Wallpapers/"
+echo "  1. Свои обои клади в ~/Pictures/Wallpapers/ (одни там уже лежат)"
 echo "  2. Перезайди в Hyprland (Super+Shift+M)"
 echo "  3. Нажми Super+Shift+W для смены обоев + авто-цвета"
 echo "  4. Enjoy! 🎨"

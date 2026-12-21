@@ -109,7 +109,7 @@ See [instruction.md](instruction.md) for the full Arch Linux installation guide 
 
 Everything else is in `hypr/conf/binds.lua`.
 
-Wallpapers live in `~/Pictures/Wallpapers`. A specific one: `wallpaper.sh ~/path/to/picture.jpg`.
+Wallpapers live in `~/Pictures/Wallpapers`; the green one from the screenshots is in `wallpapers/` and `install.sh` puts it there. A specific one: `wallpaper.sh ~/path/to/picture.jpg`.
 
 ## If the session doesn't start
 

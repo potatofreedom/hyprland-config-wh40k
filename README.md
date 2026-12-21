@@ -4,11 +4,19 @@ Glass desktop for Arch Linux + Hyprland + NVIDIA. Every colour on screen is take
 
 **Hardware:** Maibenben X525 | i5-12400 | RTX 4060 Mobile | 144Hz
 
-![desktop](screenshots/forest.png)
+![desktop](screenshots/desktop.png)
 
 Same desktop, other wallpaper. Nothing was edited by hand, I only pressed `Super+Shift+W`:
 
 ![desktop, second wallpaper](screenshots/japan.png)
+
+Tiled, the way it is most of the day:
+
+![tiled windows](screenshots/tiled.png)
+
+| Power menu | Calendar |
+|---|---|
+| ![power menu](screenshots/power.png) | ![calendar](screenshots/calendar.png) |
 
 | Launcher | Lock screen |
 |---|---|
@@ -18,8 +26,9 @@ Same desktop, other wallpaper. Nothing was edited by hand, I only pressed `Super
 
 - **Hyprland** — Lua config (0.56+), blur, glow on the focused window, gradient border
 - **One desktop on all screens** — plug in a second monitor and desktop 3 is 3 on both, they switch together (`hypr/conf/desktops.lua`, no plugins). Unplug it and its windows move to the laptop, plug it back and they return
-- **Waybar** — three floating islands, kanji workspaces, Lucide icons, the Brand of Sacrifice instead of a logo. CPU temperature and used memory on the right, click them for btop
+- **Waybar** — three floating islands, Roman numerals for workspaces, Lucide icons, a cog painted with the wallpaper accent instead of a logo. CPU temperature and used memory on the right, click them for btop
 - **Calendar** — click the clock: the current wallpaper, big time and a month on frosted glass (arrows or wheel to flip, Esc to close)
+- **Power menu** — Super+Esc or the button in the bar: the wallpaper again, actions on a strip of glass, the desktop behind is dimmed and blurred. Arrows and Enter, or the letter under an icon (works in any keyboard layout). Hibernate shows up only if the machine can do it
 - **Kitty** — terminal, transparent background, 16 colours from the wallpaper
 - **Launcher** — Super+D: search on the left, favourites on the right over the wallpaper (`Alt+1..6` to start, right click to pin or unpin). Most used apps go first, the keyboard layout doesn't matter: `еудуп` finds Telegram. Own GTK window in `popups/`, same as the calendar; it waits hidden in memory (about 40 MB), so it opens in a frame or two
 - **Wofi** — clipboard history (Super+Shift+V)
@@ -73,7 +82,7 @@ from it (`scripts/link.sh`), not copied. Edit a file in `~/.config` and you edit
 Whatever was there before goes to `~/.config-backup-<date>/`.
 
 Packages: `hyprland waybar kitty wofi dunst cava hyprlock hypridle awww python python-gobject python-cairo gtk-layer-shell ffmpeg btop
-ttf-jetbrains-mono-nerd noto-fonts-cjk` and from AUR `wallust wlogout`.
+ttf-jetbrains-mono-nerd noto-fonts-cjk` and from AUR `wallust`.
 With waybar older than 0.16 clicking a workspace in the bar does nothing (it doesn't speak
 to Lua configs yet), keys and scrolling work.
 Lucide and Manrope fonts are in `fonts/` and get installed by the script.

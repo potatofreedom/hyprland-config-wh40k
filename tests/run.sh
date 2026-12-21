@@ -14,6 +14,7 @@ python3 tests/calendar_test.py -q || fail=1
 
 echo "== лаунчер"
 python3 tests/launcher_test.py -q || fail=1
+python3 tests/launcher_window_test.py -q 2>&1 | grep -v 'atspi-WARNING\|^$'; [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
 tests/launcher_client_test.sh | grep -v '^ok'; [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
 
 echo "== меню питания"

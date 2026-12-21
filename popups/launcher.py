@@ -65,6 +65,7 @@ def main():
             else:
                 self.refresh()
             self.fill_favourites()
+            self.entry.grab_focus()
 
         def build_list(self):
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -78,7 +79,6 @@ def main():
             field.pack_start(styled(Gtk.Label(label=chr(0xE151)), "glyph"), False, False, 0)
             self.entry = Gtk.Entry()
             self.entry.connect("changed", lambda _e: self.refresh())
-            self.entry.connect("activate", lambda _e: self.launch_selected())
             self.hint = styled(Gtk.Label(label="Найти приложение", xalign=0), "hint")
             stack = Gtk.Overlay()
             stack.add(self.entry)
@@ -103,7 +103,7 @@ def main():
             self.list.set_placeholder(nothing)
             self.order = {}
             self.list.set_filter_func(lambda row: row.app.id in self.order)
-            self.list.set_sort_func(lambda a, b: self.order.get(a.app.id, 0) - self.order.get(b.app.id, 0))
+            self.list.set_sort_func(lambda a, b: self.place(a) - self.place(b))
             self.list.connect("row-activated", lambda _l, row: self.launch(row.app))
             self.list.connect("button-press-event", self.on_list_click)
             self.scroll = Gtk.ScrolledWindow()
@@ -111,6 +111,9 @@ def main():
             self.scroll.add(self.list)
             box.pack_start(self.scroll, True, True, 0)
             return box
+
+        def place(self, row):
+            return self.order.get(row.app.id, len(self.order))
 
         def refresh(self):
             self.hint.set_opacity(0 if self.entry.get_text() else 1)
@@ -198,6 +201,8 @@ def main():
                 n = int(key) - 1
                 if 0 <= n < len(self.shown):
                     self.launch(self.shown[n])
+            elif key in ("Return", "KP_Enter", "ISO_Enter"):
+                self.launch_selected()
             elif key in ("Up", "Down"):
                 self.step(-1 if key == "Up" else 1)
             elif key in ("Page_Up", "Page_Down"):

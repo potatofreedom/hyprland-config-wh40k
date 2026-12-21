@@ -29,7 +29,7 @@ BACKUP_DIR="$HOME/.config-backup-$(date +%Y%m%d_%H%M%S)"
 # внутри тот же вид, что и в домашней папке: откат — одна команда cp (см. README)
 mkdir -p "$BACKUP_DIR/.config"
 
-for dir in hypr kitty fish waybar wofi dunst cava wlogout fastfetch wallust gtk-3.0 gtk-4.0 qt5ct Kvantum fontconfig; do
+for dir in hypr kitty fish waybar wofi dunst cava fastfetch wallust gtk-3.0 gtk-4.0 qt5ct Kvantum fontconfig; do
     if [ -d "$HOME/.config/$dir" ]; then
         cp -r "$HOME/.config/$dir" "$BACKUP_DIR/.config/"
         echo "  Backed up: ~/.config/$dir"
@@ -52,7 +52,6 @@ mkdir -p "$HOME/.config/waybar"
 mkdir -p "$HOME/.config/wofi"
 mkdir -p "$HOME/.config/dunst"
 mkdir -p "$HOME/.config/cava"
-mkdir -p "$HOME/.config/wlogout"
 mkdir -p "$HOME/.config/fastfetch"
 mkdir -p "$HOME/.config/wallust/templates"
 mkdir -p "$HOME/.config/gtk-3.0"
@@ -87,7 +86,7 @@ echo -e "  ${BLUE}Fastfetch${NC} config installed"
 echo -e "${YELLOW}[4/7] Linking configs + generating colors...${NC}"
 
 BACKUP_DIR="$BACKUP_DIR" "$SCRIPT_DIR/scripts/link.sh"
-echo -e "  ${BLUE}Hyprland, Waybar, Kitty, Wofi, cava, wlogout${NC} linked"
+echo -e "  ${BLUE}Hyprland, Waybar, Kitty, Wofi, cava${NC} linked"
 
 # ===== Темы GTK/Qt, курсор, шрифты =====
 echo -e "${YELLOW}[5/7] Setting up GTK/Qt themes, cursor, fonts...${NC}"

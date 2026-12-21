@@ -31,6 +31,7 @@ hyprland-config/
 │   ├── launcher.py         # Сам лаунчер, ждёт в памяти спрятанным
 │   ├── apps.py             # Лаунчер — поиск, счётчик запусков, избранное
 │   ├── calendar_popup.py   # Календарь по щелчку на часы
+│   ├── power_menu.py       # Меню питания (Super+Esc)
 │   └── glass.py            # Общая карточка с обоями и стеклом
 ├── waybar/
 │   ├── config.jsonc        # Панель — модули
@@ -40,8 +41,6 @@ hyprland-config/
 │   └── style.css           # История буфера — стили
 ├── cava/
 │   └── config              # Аудио-визуализатор
-├── wlogout/
-│   └── layout              # Экран выхода
 ├── fastfetch/
 │   ├── config.jsonc        # Системная информация
 │   ├── logo.txt            # ASCII-лого
@@ -282,7 +281,7 @@ sudo pacman -S \
 
 # AUR пакеты
 yay -S \
-  hyprpicker awww wallust wlogout \
+  hyprpicker awww wallust \
   sddm-git \
   hyprlock hypridle \
   bibata-cursor-theme \
@@ -343,7 +342,7 @@ SDDM запустится, выбери **Hyprland**, введи пароль.
 | `Super + V` | Плавающее окно |
 | `Super + E` | Файловый менеджер |
 | `Super + L` | Блокировка экрана |
-| `Super + Escape` | Экран выхода (wlogout) |
+| `Super + Escape` | Меню питания (popups/power_menu.py) |
 | `Super + 1-0` | Переключить воркспейс |
 | `Super + Shift + 1-0` | Переместить окно в воркспейс |
 | `Super + Shift + S` | Скриншот области в буфер |

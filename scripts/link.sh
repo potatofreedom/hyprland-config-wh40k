@@ -73,12 +73,12 @@ link kitty/kitty.conf    .config/kitty/kitty.conf
 link cava/config         .config/cava/config
 link wofi/config         .config/wofi/config
 link wofi/style.css      .config/wofi/style.css
-link wlogout/layout      .config/wlogout/layout
 
 # --- скрипты ---
 link theme/theme.py            .local/bin/theme
 link popups/calendar_popup.py  .local/bin/calendar-popup
 link popups/launcher           .local/bin/launcher
+link popups/power_menu.py      .local/bin/power-menu
 link scripts/wallpaper.sh      .local/bin/wallpaper.sh
 link scripts/screenshot.sh     .local/bin/screenshot.sh
 link scripts/colorpicker.sh    .local/bin/colorpicker.sh

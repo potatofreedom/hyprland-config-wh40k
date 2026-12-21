@@ -17,6 +17,9 @@ echo "== лаунчер"
 python3 tests/launcher_test.py -q || fail=1
 tests/launcher_client_test.sh | grep -v '^ok'; [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
 
+echo "== меню питания"
+python3 tests/power_test.py -q || fail=1
+
 echo "== ff"
 python3 tests/ff_test.py -q || fail=1
 
@@ -42,7 +45,7 @@ tests/sddm_test.sh | grep -v '^ok'
 
 echo "== старый синтаксис hyprctl dispatch"
 # в Lua-сессии `hyprctl dispatch exit` и подобное — ошибка; нужна форма hl.dsp.*
-old=$(grep -rnE "hyprctl dispatch [a-z]" hypr waybar wlogout scripts kitty wofi 2>/dev/null | grep -vE "hl\\.dsp|dispatch function")
+old=$(grep -rnE "hyprctl dispatch [a-z]" hypr waybar scripts kitty wofi popups 2>/dev/null | grep -vE "hl\\.dsp|dispatch function")
 [ -z "$old" ] || { echo "$old"; fail=1; }
 
 echo "== значки записаны кодами"

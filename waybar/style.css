@@ -43,10 +43,11 @@ window#waybar {
 }
 
 #workspaces button {
-    min-width: 24px;
+    min-width: 14px;
     min-height: 24px;
     margin: 6px 1.5px;
-    padding: 0;
+    /* римские цифры разной ширины: без полей VII и VIII слипаются */
+    padding: 0 5px;
     border-radius: 8px;
     background: none;
     color: @fg;
@@ -54,7 +55,9 @@ window#waybar {
 }
 
 #workspaces button label {
+    font-family: "Noto Serif", serif;
     font-size: 13px;
+    font-weight: 600;
 }
 
 #workspaces button.empty {

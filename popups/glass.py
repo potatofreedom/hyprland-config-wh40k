@@ -1,4 +1,4 @@
-"""Общее для всплывающих окон (календарь, лаунчер): карточка с обоями и матовым
+"""Общее для всплывающих окон (календарь, лаунчер, меню питания): карточка с обоями и матовым
 стеклом, прозрачный слой под ней и закрытие по Esc, щелчку мимо и повторному запуску.
 
 Картинку ~/.cache/theme/wallpaper-small.jpg и цвета ~/.config/popups/colors.css
@@ -62,7 +62,8 @@ def _rounded(cr, x, y, w, h, r):
 
 
 class Card(Gtk.EventBox):
-    """Обои во всю карточку, книзу темнее; на полосе panel = (x, ширина) — стекло."""
+    """Обои во всю карточку, книзу темнее; на полосе panel — стекло.
+    panel = (x, ширина) — во всю высоту, или (x, y, ширина, высота)."""
 
     def __init__(self, width, height, panel, shade=(0.10, 0.88)):
         super().__init__(visible_window=False, above_child=False)
@@ -102,8 +103,9 @@ class Card(Gtk.EventBox):
         cr.set_source(shade)
         cr.paint()
 
-        x, w = self.panel
-        _rounded(cr, x, INSET, w, height - 2 * INSET, RADIUS - 8)
+        x, y, w, h = self.panel if len(self.panel) == 4 else (
+            self.panel[0], INSET, self.panel[1], height - 2 * INSET)
+        _rounded(cr, x, y, w, h, RADIUS - 8)
         cr.save()
         cr.clip_preserve()
         if self.glass:

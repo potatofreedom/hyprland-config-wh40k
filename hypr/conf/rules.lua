@@ -70,11 +70,12 @@ hl.window_rule({
 hl.window_rule({ name = "glass-code",   match = { class = "Code" },   opacity = "0.92 0.88" })
 hl.window_rule({ name = "glass-thunar", match = { class = "thunar" }, opacity = "0.88 0.84" })
 
--- ===== Layer Rules (блюр для панели, уведомлений, выхода) =====
+-- ===== Layer Rules (блюр для панели, уведомлений, меню питания) =====
 
 hl.layer_rule({ name = "bar",   match = { namespace = "waybar" }, blur = true, ignore_alpha = 0.3, no_anim = true })
 hl.layer_rule({ name = "notif", match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.3 })
-hl.layer_rule({ name = "logout", match = { namespace = "logout_dialog" }, blur = true, ignore_alpha = 0 })
+-- меню питания: рабочий стол под ним притушен и размыт, появляется плавно
+hl.layer_rule({ name = "power", match = { namespace = "power-menu" }, blur = true, ignore_alpha = 0.2, animation = "fade" })
 -- карточка стоит по центру, поэтому «popin» плавно раскрывает её на месте
 hl.layer_rule({ name = "launcher", match = { namespace = "launcher" }, animation = "popin 88%" })
 hl.layer_rule({ name = "gtk-layers", match = { namespace = "gtk-layer-shell" }, blur = true, ignore_alpha = 0 })

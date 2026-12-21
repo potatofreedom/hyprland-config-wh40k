@@ -8,7 +8,7 @@ hl.bind(mod .. " + E",      exec("thunar"))
 hl.bind(mod .. " + B",      exec("firefox"))
 hl.bind(mod .. " + D",      exec(bin .. "launcher"))
 hl.bind(mod .. " + L",      exec("hyprlock"))
-hl.bind(mod .. " + ESCAPE", exec("wlogout"))
+hl.bind(mod .. " + ESCAPE", exec(bin .. "power-menu"))
 
 -- ===== Окна =====
 hl.bind(mod .. " + Q",         hl.dsp.window.close())

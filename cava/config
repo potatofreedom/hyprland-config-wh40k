@@ -11,7 +11,9 @@ method = pipewire
 source = auto
 
 [output]
-method = ncurses
+# не ncurses: тот красит градиент через палитру терминала, а kitty при смене
+# обоев палитру сбрасывает, и полосы рассыпаются на случайные цвета
+method = noncurses
 
 [color]
 # цвета из обоев: ~/.config/cava/themes/wallpaper пишет theme.py

@@ -12,6 +12,8 @@ echo "mine-prompt" > "$H/.config/starship.toml"
 "$REPO/scripts/link.sh" --home "$H" >/dev/null 2>&1
 check "exits 0"                       '[ $? -eq 0 ]'
 check "kitty.conf is a link to repo"  '[ "$(readlink "$H/.config/kitty/kitty.conf")" = "$REPO/kitty/kitty.conf" ]'
+check "power menu is on the path"      '[ "$(readlink "$H/.local/bin/power-menu")" = "$REPO/popups/power_menu.py" ]'
+check "keys and the bar open it"       'grep -q "bin .. \"power-menu\"" "$REPO/hypr/conf/binds.lua" && grep -q "bin/power-menu" "$REPO/waybar/config.jsonc"'
 check "old kitty.conf kept in backup" 'grep -qx mine "$H"/.config-backup-*/.config/kitty/kitty.conf'
 check "old dunstrc kept before colours overwrite it" 'grep -qx mine-dunst "$H"/.config-backup-*/.config/dunst/dunstrc'
 check "old starship.toml kept before colours overwrite it" 'grep -qx mine-prompt "$H"/.config-backup-*/.config/starship.toml'
@@ -54,7 +56,7 @@ rm -rf "$H3"
 # stow и ручная раскладка). Тогда файл в ~/.config и файл в репозитории — один
 # и тот же, и трогать его нельзя. Проверяем на копии репозитория.
 R2=$(mktemp -d); H2=$(mktemp -d)
-cp -r "$REPO"/{hypr,waybar,kitty,cava,wofi,wlogout,popups,theme,scripts,fonts,wallust} "$R2/"
+cp -r "$REPO"/{hypr,waybar,kitty,cava,wofi,popups,theme,scripts,fonts,wallust} "$R2/"
 mkdir -p "$H2/.config"; ln -s "$R2/waybar" "$H2/.config/waybar"
 "$R2/scripts/link.sh" --home "$H2" >/dev/null 2>&1
 check "repo file survives a folder symlink" '[ -f "$R2/waybar/config.jsonc" ] && [ ! -L "$R2/waybar/config.jsonc" ]'

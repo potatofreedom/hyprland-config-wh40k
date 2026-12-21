@@ -27,7 +27,7 @@ Same desktop, other wallpaper. Nothing was edited by hand, I only pressed `Super
 - **Hyprlock** — lock screen: blurred wallpaper, big clock
 - **Hypridle** — idle daemon (all timeouts are off, I don't want the laptop to sleep)
 - **cava** — audio visualizer (Super+Shift+A)
-- **Fish** + starship prompt (the path sits in a flag painted with the wallpaper accent), fastfetch: `ff` picks a picture size that fits the window and redraws when the window is resized
+- **Fish** + starship prompt (the path sits in a flag painted with the wallpaper accent; in kitty it is drawn with palette slots, so lines already on screen change colour with the wallpaper too), fastfetch: `ff` picks a picture size that fits the window and redraws when the window is resized
 - **SDDM** — login screen that looks like the lock screen and follows the wallpaper too (`sudo sddm/install.sh`)
 - **awww** — wallpapers with a transition
 

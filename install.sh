@@ -70,7 +70,7 @@ echo -e "${YELLOW}[3/7] Copying config files...${NC}"
 
 # Fish
 cp "$SCRIPT_DIR/fish/config.fish" "$HOME/.config/fish/"
-cp "$SCRIPT_DIR/fish/conf.d/ff.fish" "$HOME/.config/fish/conf.d/"
+cp "$SCRIPT_DIR"/fish/conf.d/*.fish "$HOME/.config/fish/conf.d/"
 echo -e "  ${BLUE}Fish${NC} config installed"
 
 # Fastfetch
@@ -78,7 +78,8 @@ cp "$SCRIPT_DIR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/"
 cp "$SCRIPT_DIR/fastfetch"/logo*.txt "$HOME/.config/fastfetch/"
 echo -e "  ${BLUE}Fastfetch${NC} config installed"
 
-# Starship: ~/.config/starship.toml пишет theme.py из шаблона (шаг ниже), в цветах обоев
+# Starship: ~/.config/starship.toml и starship-kitty.toml пишет theme.py из шаблона
+# (шаг ниже), в цветах обоев; какой из них брать, решает fish/conf.d/prompt.fish
 
 # ===== Hyprland, панель, терминал, скрипты, шрифты =====
 # Эти конфиги не копируются, а линкуются из репозитория (scripts/link.sh):

@@ -313,7 +313,7 @@ def apply(image=None, reload=True):
         if target.get("optional") and not dest.parent.is_dir():
             continue    # that program isn't set up on this machine
         try:
-            text = render(template.read_text(), values)
+            text = render(template.read_text(), {**values, **target.get("values", {})})
             dest.parent.mkdir(parents=True, exist_ok=True)
             tmp = dest.with_name(dest.name + ".tmp")
             tmp.write_text(text)

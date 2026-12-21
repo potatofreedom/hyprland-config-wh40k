@@ -5,48 +5,75 @@
 # за ним — ветка git и остальное флагами потемнее.
 #   \ue0b0   стрелка, которой заканчивается флаг
 #   prev_bg  цвет предыдущего флага: стрелка всегда красится в него
+#
+# Цвета названы по именам, а что за именем стоит — решает палитра:
+#   hex    готовые цвета, для любого терминала
+#   kitty  номера ячеек палитры kitty (color16–23 в kitty/colors.conf):
+#          kitty перекрашивает их на лету, вместе с уже напечатанными строками
+# Из шаблона выходят два файла, по одному на палитру (theme/targets.toml).
 
 add_newline = false
+palette = "{{prompt_palette}}"
 format = "$directory$git_branch$git_status$python$nodejs$rust$golang$java$cmd_duration$character"
 
 [character]
 success_symbol = "[\ue0b0](fg:prev_bg)"
-error_symbol = "[\ue0b0](fg:prev_bg) [✘](bold {{red}})"
+error_symbol = "[\ue0b0](fg:prev_bg) [✘](bold red)"
 
 [directory]
-format = "[ $path ](bold fg:{{on_accent}} bg:{{accent}})"
+format = "[ $path ](bold fg:on_accent bg:accent)"
 truncation_length = 3
 truncate_to_repo = true
 
 [git_branch]
 symbol = "\ue0a0 "
-format = "[\ue0b0](fg:prev_bg bg:{{surface2}})[ $symbol$branch ](fg:{{fg}} bg:{{surface2}})"
+format = "[\ue0b0](fg:prev_bg bg:surface2)[ $symbol$branch ](fg:fg bg:surface2)"
 
 [git_status]
-format = "([$all_status$ahead_behind ](bold fg:{{yellow}} bg:{{surface2}}))"
+format = "([$all_status$ahead_behind ](bold fg:yellow bg:surface2))"
 
 # ===== Языки: показываются только в папке с проектом =====
 [python]
 symbol = "\ue73c "
-format = "[\ue0b0](fg:prev_bg bg:{{surface}})[ $symbol$version ](fg:{{muted}} bg:{{surface}})"
+format = "[\ue0b0](fg:prev_bg bg:surface)[ $symbol$version ](fg:muted bg:surface)"
 
 [nodejs]
 symbol = "\ue718 "
-format = "[\ue0b0](fg:prev_bg bg:{{surface}})[ $symbol$version ](fg:{{muted}} bg:{{surface}})"
+format = "[\ue0b0](fg:prev_bg bg:surface)[ $symbol$version ](fg:muted bg:surface)"
 
 [rust]
 symbol = "\ue7a8 "
-format = "[\ue0b0](fg:prev_bg bg:{{surface}})[ $symbol$version ](fg:{{muted}} bg:{{surface}})"
+format = "[\ue0b0](fg:prev_bg bg:surface)[ $symbol$version ](fg:muted bg:surface)"
 
 [golang]
 symbol = "\ue627 "
-format = "[\ue0b0](fg:prev_bg bg:{{surface}})[ $symbol$version ](fg:{{muted}} bg:{{surface}})"
+format = "[\ue0b0](fg:prev_bg bg:surface)[ $symbol$version ](fg:muted bg:surface)"
 
 [java]
 symbol = "\ue738 "
-format = "[\ue0b0](fg:prev_bg bg:{{surface}})[ $symbol$version ](fg:{{muted}} bg:{{surface}})"
+format = "[\ue0b0](fg:prev_bg bg:surface)[ $symbol$version ](fg:muted bg:surface)"
 
 # ===== Сколько шла команда (если дольше 2 секунд) =====
 [cmd_duration]
 min_time = 2_000
-format = "[\ue0b0](fg:prev_bg bg:{{surface}})[ $duration ](fg:{{muted}} bg:{{surface}})"
+format = "[\ue0b0](fg:prev_bg bg:surface)[ $duration ](fg:muted bg:surface)"
+
+[palettes.hex]
+accent = "{{accent}}"
+on_accent = "{{on_accent}}"
+surface = "{{surface}}"
+surface2 = "{{surface2}}"
+fg = "{{fg}}"
+muted = "{{muted}}"
+red = "{{red}}"
+yellow = "{{yellow}}"
+
+[palettes.kitty]
+accent = "16"
+on_accent = "17"
+surface = "18"
+surface2 = "19"
+fg = "20"
+muted = "21"
+red = "22"
+yellow = "23"

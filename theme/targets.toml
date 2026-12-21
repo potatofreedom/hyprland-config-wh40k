@@ -35,6 +35,14 @@ reload = "pkill -USR2 -x cava"
 [[target]]
 template = "starship.toml"
 dest = "~/.config/starship.toml"
+values = { prompt_palette = "hex" }
+
+# то же приглашение для kitty: цвета берутся из палитры терминала и меняются
+# вместе с обоями сразу, без новой строки (выбор файла — fish/conf.d/prompt.fish)
+[[target]]
+template = "starship.toml"
+dest = "~/.config/starship-kitty.toml"
+values = { prompt_palette = "kitty" }
 
 # dunst — пока не переехал на swaync
 [[target]]

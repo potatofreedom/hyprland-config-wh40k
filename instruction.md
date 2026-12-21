@@ -24,7 +24,8 @@ hyprland-config/
 │   └── kitty.conf          # Терминал
 ├── fish/
 │   ├── config.fish         # Fish shell
-│   └── conf.d/ff.fish      # ff: fastfetch по размеру окна
+│   ├── conf.d/ff.fish      # ff: fastfetch по размеру окна
+│   └── conf.d/prompt.fish  # в kitty приглашение красится из палитры терминала
 ├── popups/                 # Свои всплывающие окна (GTK)
 │   ├── launcher            # Показать или спрятать лаунчер (Super+D)
 │   ├── launcher.py         # Сам лаунчер, ждёт в памяти спрятанным

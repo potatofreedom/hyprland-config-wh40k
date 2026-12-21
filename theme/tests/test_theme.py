@@ -213,11 +213,11 @@ class Apply(unittest.TestCase):
 
     # --- shell prompt (starship): the path sits in a flag painted with the accent ---
 
-    def prompt_config(self):
+    def prompt_config(self, name="starship.toml"):
         (self.cache / "palette.json").write_text((FIXTURES / "forest.json").read_text())
         r = self.run_apply()
         self.assertEqual(r.returncode, 0, r.stderr)
-        text = (self.home / ".config/starship.toml").read_text()
+        text = (self.home / ".config" / name).read_text()
         return tomllib.loads(text), json.loads((self.cache / "tokens.json").read_text())
 
     def test_prompt_config_is_valid_toml_on_one_line(self):
@@ -228,8 +228,44 @@ class Apply(unittest.TestCase):
     def test_prompt_path_flag_uses_the_accent(self):
         cfg, tokens = self.prompt_config()
         flag = cfg["directory"]["format"]
-        self.assertIn("bg:" + tokens["accent"], flag)
-        self.assertIn("fg:" + tokens["on_accent"], flag)
+        self.assertIn("bg:accent", flag)
+        self.assertIn("fg:on_accent", flag)
+        colours = cfg["palettes"][cfg["palette"]]
+        self.assertEqual(colours["accent"], tokens["accent"])
+        self.assertEqual(colours["on_accent"], tokens["on_accent"])
+
+    # in kitty the prompt is painted with palette numbers, not ready-made colours:
+    # kitty repaints those in lines that are already on the screen
+
+    def test_prompt_for_kitty_names_palette_slots_that_kitty_fills(self):
+        cfg, tokens = self.prompt_config("starship-kitty.toml")
+        slots = cfg["palettes"][cfg["palette"]]
+        kitty = (self.home / ".config/kitty/colors.conf").read_text().split("\n")
+        self.assertEqual(set(slots), set(cfg["palettes"]["hex"]))
+        for name, slot in slots.items():
+            with self.subTest(name):
+                self.assertGreaterEqual(int(slot), 16)     # 0-15 belong to programs
+                self.assertIn(f"color{slot} {tokens[name]}", kitty)
+
+    def test_prompt_outside_kitty_keeps_ready_made_colours(self):
+        cfg, tokens = self.prompt_config()
+        for name, colour in cfg["palettes"][cfg["palette"]].items():
+            with self.subTest(name):
+                self.assertEqual(colour, tokens[name])
+
+    def test_prompt_has_no_colour_outside_the_palette(self):
+        cfg, _ = self.prompt_config()
+        text = json.dumps({k: v for k, v in cfg.items() if k != "palettes"})
+        self.assertNotIn("#", text)
+
+    def test_target_can_bring_its_own_values(self):
+        (self.home / "t.tpl").write_text("{{who}} {{accent}}\n")
+        targets = self.home / "targets.toml"
+        targets.write_text('[[target]]\ntemplate = "%s"\ndest = "%s/out"\nvalues = { who = "me" }\n'
+                           % (self.home / "t.tpl", self.home))
+        r = self.run_apply(targets=targets)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertRegex((self.home / "out").read_text(), r"^me #[0-9a-f]{6}\n$")
 
     def test_prompt_flags_end_with_an_arrow_in_the_last_flags_colour(self):
         cfg, _ = self.prompt_config()

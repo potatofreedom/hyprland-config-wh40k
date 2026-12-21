@@ -74,7 +74,7 @@ where `theme.py` drops the colours and a blurred copy of the wallpaper. `--remov
 ## Install
 
 ```bash
-git clone https://github.com/potatofreedom/hyprland-config.git ~/hyprland-config
+git clone https://github.com/potatofreedom/hyprland-config-wh40k.git ~/hyprland-config
 cd ~/hyprland-config
 ./install.sh --dry-run    # shows every command, changes nothing
 ./install.sh

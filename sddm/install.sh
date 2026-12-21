@@ -1,21 +1,11 @@
 #!/bin/bash
-# Экран входа (SDDM) в том же виде, что и экран блокировки.
-#
-#   sudo sddm/install.sh            поставить
-#   sudo sddm/install.sh --remove   убрать и вернуть прежнюю тему
-#
-# Сама тема кладётся в /usr/share/sddm/themes/glass и остаётся системной.
-# Цвета и картинку при смене обоев пишет theme.py от обычного пользователя,
-# поэтому для них заведена отдельная папка /var/lib/glass-login.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
-ROOT="${DESTDIR:-}"     # DESTDIR=/tmp/x sddm/install.sh — разложить в подставной корень (для проверки)
+ROOT="${DESTDIR:-}"
 THEME="$ROOT/usr/share/sddm/themes/glass"
 DATA="$ROOT/var/lib/glass-login"
 CONF="$ROOT/etc/sddm.conf.d/theme.conf"
-# Прежняя настройка. Не в sddm.conf.d: SDDM читает оттуда все файлы подряд,
-# с любым расширением, и копия перебила бы новую настройку.
 KEPT="$ROOT/etc/sddm-theme.before-glass.conf"
 
 if [ -z "$ROOT" ]; then
@@ -45,7 +35,6 @@ rm -rf "$THEME"
 mkdir -p "$THEME/fonts"
 cp "$REPO"/sddm/glass/{Main.qml,metadata.desktop,theme.conf} "$THEME/"
 cp "$REPO"/fonts/{Manrope.ttf,lucide.ttf} "$THEME/fonts/"
-# SDDM сам читает theme.conf.user поверх theme.conf
 ln -sfn /var/lib/glass-login/colors.conf "$THEME/theme.conf.user"
 
 # ===== Папка для цветов и картинки =====
@@ -58,7 +47,6 @@ fi
 # ===== Включить тему =====
 mkdir -p "$(dirname "$CONF")"
 if [ -f "$CONF.before-glass" ]; then
-    # так делала первая версия этого скрипта — уносим копию из sddm.conf.d
     if [ -f "$KEPT" ]; then
         rm "$CONF.before-glass"
     else

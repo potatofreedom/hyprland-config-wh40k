@@ -6,23 +6,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 USAGE = Path(".local/state/launcher/usage.json")
-PINNED = Path(".config/launcher/favorites")     # по одному .desktop на строку
-SLOTS = 6                                       # сколько избранных влезает в карточку
+PINNED = Path(".config/launcher/favorites")
+SLOTS = 6
 
-# та же клавиша в другой раскладке: «сщву» — это code
 EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,."
 RU = "йцукенгшщзхъфывапролджэячсмитьбю"
 SWAP = str.maketrans(EN + RU, RU + EN)
-
 
 @dataclass(frozen=True)
 class App:
     id: str
     name: str
-    words: str = ""     # по чему ещё искать: описание, ключевые слова, команда
+    words: str = ""
 
-
-# ===== Поиск =====
 def _score(app, query):
     """Чем меньше, тем лучше; None — не подходит."""
     name = app.name.lower()
@@ -46,7 +42,6 @@ def _score(app, query):
             return 5
     return None
 
-
 def search(apps, query, usage):
     query = " ".join(query.lower().split())
     found = []
@@ -62,14 +57,11 @@ def search(apps, query, usage):
     found.sort(key=lambda f: f[:4])
     return [f[-1] for f in found]
 
-
-# ===== Счётчик запусков =====
 def _write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(text)
     tmp.replace(path)
-
 
 def load_usage(home):
     path = home / USAGE
@@ -81,7 +73,6 @@ def load_usage(home):
         if not isinstance(data, dict):
             return {}
         return {k: v for k, v in data.items() if isinstance(v, int)}
-    # первый запуск: забираем историю у wofi, который был до этого
     usage = {}
     try:
         lines = (home / ".cache/wofi-drun").read_text().splitlines()
@@ -93,14 +84,11 @@ def load_usage(home):
             usage[Path(desktop).name] = int(n)
     return usage
 
-
 def count_launch(home, app_id):
     usage = load_usage(home)
     usage[app_id] = usage.get(app_id, 0) + 1
     _write(home / USAGE, json.dumps(usage, indent=1, sort_keys=True) + "\n")
 
-
-# ===== Избранное =====
 def load_pinned(home):
     try:
         lines = (home / PINNED).read_text().splitlines()
@@ -108,10 +96,8 @@ def load_pinned(home):
         return None
     return [s for s in (line.strip() for line in lines) if s and not s.startswith("#")]
 
-
 def save_pinned(home, ids):
     _write(home / PINNED, "".join(i + "\n" for i in ids))
-
 
 def favourites(home, apps, usage):
     """Закреплённые, а пока ничего не закреплено — самые запускаемые."""
@@ -121,7 +107,6 @@ def favourites(home, apps, usage):
         ids = sorted((i for i in usage if usage[i] > 0), key=lambda i: -usage[i])
     return [by_id[i] for i in ids if i in by_id][:SLOTS]
 
-
 def toggle_pinned(home, apps, usage, app):
     ids = [a.id for a in favourites(home, apps, usage)]
     if app.id in ids:
@@ -130,8 +115,6 @@ def toggle_pinned(home, apps, usage, app):
         ids = ids[:SLOTS - 1] + [app.id]
     save_pinned(home, ids)
 
-
-# ===== Консольные программы =====
 def argv(command):
     """Команда из .desktop без подстановок вида %U."""
     args = [a for a in shlex.split(command) if not re.fullmatch(r"%[a-zA-Z]", a)]

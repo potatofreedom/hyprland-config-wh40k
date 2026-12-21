@@ -3,8 +3,8 @@ Operation=Install
 Operation=Upgrade
 Operation=Remove
 Type=Package
-Target=nvidia
-Target=linux
+Target=@MODULE@
+Target=@KERNELS@
 
 [Action]
 Description=Updating NVIDIA module in initcpio

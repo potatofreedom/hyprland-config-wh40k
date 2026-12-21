@@ -1,8 +1,5 @@
-# Сила неона: 0 = выключен, 1 = на всю.
-# Влияет на свечение текста и окна и на насыщенность цветов в терминале.
 neon = 0.5
 
-# шаблон (из theme/templates) -> куда писать -> как программа его перечитывает
 [[target]]
 template = "hypr-colors.lua"
 dest = "~/.config/hypr/colors.lua"
@@ -31,38 +28,29 @@ template = "cava"
 dest = "~/.config/cava/themes/wallpaper"
 reload = "pkill -USR2 -x cava"
 
-# приглашение в терминале; starship перечитывает файл сам перед каждой строкой
 [[target]]
 template = "starship.toml"
 dest = "~/.config/starship.toml"
 values = { prompt_palette = "hex" }
 
-# то же приглашение для kitty: цвета берутся из палитры терминала и меняются
-# вместе с обоями сразу, без новой строки (выбор файла — fish/conf.d/prompt.fish)
 [[target]]
 template = "starship.toml"
 dest = "~/.config/starship-kitty.toml"
 values = { prompt_palette = "kitty" }
 
-# dunst — пока не переехал на swaync
 [[target]]
 template = "dunstrc"
 dest = "~/.config/dunst/dunstrc"
 reload = "dunstctl reload"
 
-# календарь и лаунчер (popups/); читают файлы при каждом открытии
 [[target]]
 template = "popups.css"
 dest = "~/.config/popups/colors.css"
-# уменьшенная копия обоев для фона, без размытия
 picture = "~/.cache/theme/wallpaper-small.jpg"
 picture_blur = 0
 
-# экран входа (SDDM). Ставится отдельно: sudo sddm/install.sh.
-# Пока не поставлен, эта цель молча пропускается.
 [[target]]
 template = "sddm.conf"
 dest = "/var/lib/glass-login/colors.conf"
 optional = true
-# размытая копия обоев: экран входа работает от другого пользователя и в ~ заглянуть не может
 picture = "/var/lib/glass-login/wallpaper.jpg"

@@ -1,8 +1,10 @@
-# Hyprland Dotfiles
+# Hyprland config WH40K
 
-Glass desktop for Arch Linux + Hyprland + NVIDIA. Every colour on screen is taken from the current wallpaper.
+Glass desktop for Arch Linux and Hyprland. Every colour on screen is taken from the current wallpaper,
+the one below is Adeptus Mechanicus green.
 
-**Hardware:** Maibenben X525 | i5-12400 | RTX 4060 Mobile | 144Hz
+Made on a laptop with an i5-12450H and an RTX 4060. The installer looks at the machine and picks
+the drivers for Intel, AMD or NVIDIA itself.
 
 ![desktop](screenshots/desktop.png)
 
@@ -74,20 +76,20 @@ where `theme.py` drops the colours and a blurred copy of the wallpaper. `--remov
 ```bash
 git clone https://github.com/potatofreedom/hyprland-config.git ~/hyprland-config
 cd ~/hyprland-config
+./install.sh --dry-run    # shows every command, changes nothing
 ./install.sh
 ```
+
+The installer checks the CPU and the graphics card and offers the matching packages:
+microcode, Mesa for Intel and AMD, and for NVIDIA the driver that fits the card
+(`nvidia-open` for GTX 16xx / RTX, the 580 branch for GTX 9xx / 10xx, nouveau for older ones).
+It asks before every step that needs sudo. `--no-packages` and `--no-system` skip those parts.
 
 The repo has to stay where you cloned it: Hyprland, Waybar, Kitty and the scripts are **symlinked**
 from it (`scripts/link.sh`), not copied. Edit a file in `~/.config` and you edit the repo.
 Whatever was there before goes to `~/.config-backup-<date>/`.
 
-Packages: `hyprland waybar kitty wofi dunst cava hyprlock hypridle awww python python-gobject python-cairo gtk-layer-shell ffmpeg btop
-ttf-jetbrains-mono-nerd noto-fonts-cjk` and from AUR `wallust`.
-With waybar older than 0.16 clicking a workspace in the bar does nothing (it doesn't speak
-to Lua configs yet), keys and scrolling work.
-Lucide and Manrope fonts are in `fonts/` and get installed by the script.
-
-See [instruction.md](instruction.md) for the full Arch Linux installation guide (in Russian).
+Package list, what to change for your machine and what to do when something breaks: [INSTALL.md](INSTALL.md).
 
 ## Keys
 

@@ -1,18 +1,9 @@
--- Один рабочий стол на все экраны.
---
--- У Hyprland стол всегда принадлежит одному экрану. Поэтому «стол 3» здесь —
--- это 3 на главном экране и 13 на втором (на третьем был бы 23), и
--- переключаются они вместе, чем бы ни переключали: клавишами, свайпом,
--- колесом или щелчком в панели.
---
--- Главный экран — встроенный, если он есть. С одним экраном всё как обычно.
-
 local D = {}
-local PER_SCREEN = 10   -- столов на экран
-local PINNED = 5        -- столько иероглифов в панели видно всегда
+local PER_SCREEN = 10
+local PINNED = 5
 
-local rules = {}        -- номер стола -> { monitor, handle }
-local home = {}         -- окна, переехавшие с отключённого экрана: адрес -> его номер
+local rules = {}
+local home = {}
 
 local function screens()
     local list = {}
@@ -33,7 +24,6 @@ local function desktop(id) return (id - 1) % PER_SCREEN + 1 end
 local function screen_of(id) return (id - 1) // PER_SCREEN + 1 end
 local function id_on(screen, n) return (screen - 1) * PER_SCREEN + n end
 
--- на каком экране и столе сейчас фокус
 local function here()
     local active = hl.get_active_monitor()
     for i, m in ipairs(screens()) do
@@ -45,7 +35,6 @@ local function here()
     return 1, 1
 end
 
--- остальные экраны показывают тот же стол
 local function follow(n, except)
     for i, m in ipairs(screens()) do
         local ws = m.active_workspace
@@ -64,7 +53,6 @@ function D.send(n)
     hl.dispatch(hl.dsp.window.move({ workspace = id_on((here()), n) }))
 end
 
--- следующий / предыдущий стол, на котором что-то открыто
 function D.step(by)
     local _, now = here()
     local busy = {}
@@ -110,10 +98,10 @@ local function arrange()
         if id > 0 then
             local to
             if screen_of(id) > #list then
-                home[w.address] = screen_of(id)     -- его экрана больше нет: на главный
+                home[w.address] = screen_of(id)
                 to = id_on(1, desktop(id))
             elseif home[w.address] and list[home[w.address]] then
-                to = id_on(home[w.address], desktop(id))    -- экран вернулся: обратно
+                to = id_on(home[w.address], desktop(id))
                 home[w.address] = nil
             end
             if to and to ~= id then
@@ -131,7 +119,6 @@ local function arrange()
     follow(now)
 end
 
--- Hyprland сам ещё переставляет столы после этих событий, даём ему закончить
 local function arrange_soon()
     hl.timer(arrange, { timeout = 150, type = "oneshot" })
 end
@@ -143,8 +130,7 @@ hl.on("workspace.active", function(ws)
         follow(desktop(ws.id), ws.monitor and ws.monitor.name)
     end
 end)
--- при hyprctl reload экраны уже на месте и «monitor.added» не придёт
 if #hl.get_monitors() > 0 then arrange_soon() end
 
-desktops = D    -- глобально: панель зовёт через hyprctl dispatch
+desktops = D
 return D

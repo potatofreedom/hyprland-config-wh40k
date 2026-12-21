@@ -1,9 +1,4 @@
-"""Общее для всплывающих окон (календарь, лаунчер, меню питания): карточка с обоями и матовым
-стеклом, прозрачный слой под ней и закрытие по Esc, щелчку мимо и повторному запуску.
-
-Картинку ~/.cache/theme/wallpaper-small.jpg и цвета ~/.config/popups/colors.css
-кладёт theme.py при смене обоев.
-"""
+"""Карточка с обоями и стеклом, общая для всплывающих окон."""
 import math
 import os
 import signal
@@ -21,15 +16,13 @@ HERE = Path(__file__).resolve().parent
 CACHE = Path.home() / ".cache" / "theme"
 COLORS = Path.home() / ".config" / "popups" / "colors.css"
 
-RADIUS = 22     # столько же у .card в css
-INSET = 12      # отступ стекла от края карточки
-
+RADIUS = 22
+INSET = 12
 
 def styled(widget, *classes):
     for c in classes:
         widget.get_style_context().add_class(c)
     return widget
-
 
 def _wallpaper(width, height):
     for name in ("wallpaper-small.jpg", "wallpaper.img"):
@@ -43,14 +36,11 @@ def _wallpaper(width, height):
         return pic.new_subpixbuf((w - width) // 2, (h - height) // 2, width, height)
     return None
 
-
 def _frosted(pic):
-    # размытие без лишних библиотек: сильно уменьшить и плавно растянуть обратно
     w, h = pic.get_width(), pic.get_height()
     for k in (4, 16, 8, 4, 1):
         pic = pic.scale_simple(max(w // k, 1), max(h // k, 1), GdkPixbuf.InterpType.BILINEAR)
     return pic
-
 
 def _rounded(cr, x, y, w, h, r):
     cr.new_sub_path()
@@ -59,7 +49,6 @@ def _rounded(cr, x, y, w, h, r):
     cr.arc(x + r, y + h - r, r, math.pi / 2, math.pi)
     cr.arc(x + r, y + r, r, math.pi, 1.5 * math.pi)
     cr.close_path()
-
 
 class Card(Gtk.EventBox):
     """Обои во всю карточку, книзу темнее; на полосе panel — стекло.
@@ -75,7 +64,6 @@ class Card(Gtk.EventBox):
         self.connect("draw", self.paint)
 
     def paint(self, _widget, cr):
-        # рисуем один раз: иначе каждая буква в поиске перерисовывала бы обои
         scale = self.get_scale_factor()
         if self.face is None or self.face.get_device_scale()[0] != scale:
             width, height = self.size
@@ -122,11 +110,10 @@ class Card(Gtk.EventBox):
         cr.set_source_rgba(1, 1, 1, 0.16)
         cr.stroke()
 
-
 class Popup(Gtk.ApplicationWindow):
     """Прозрачный слой на весь экран с карточкой. top — отступ сверху, None — по центру."""
 
-    resident = False    # True — прятать окно вместо закрытия, см. Resident
+    resident = False
 
     def __init__(self, app, namespace, face, top=None):
         super().__init__(application=app)
@@ -142,7 +129,7 @@ class Popup(Gtk.ApplicationWindow):
         if visual:
             self.set_visual(visual)
 
-        self.card = styled(Gtk.Box(), "card")    # держит тень
+        self.card = styled(Gtk.Box(), "card")
         self.card.set_halign(Gtk.Align.CENTER)
         self.card.set_valign(Gtk.Align.CENTER if top is None else Gtk.Align.START)
         self.card.set_margin_top(top or 0)
@@ -183,7 +170,6 @@ class Popup(Gtk.ApplicationWindow):
             self.dismiss()
         return True
 
-
 class Styles:
     def __init__(self, css_name):
         self.paths = (COLORS, HERE / css_name)
@@ -203,7 +189,6 @@ class Styles:
                 continue
             Gtk.StyleContext.add_provider_for_screen(screen, css, Gtk.STYLE_PROVIDER_PRIORITY_USER)
             self.providers.append(css)
-
 
 class Resident:
     """Держит окно готовым и спрятанным: показать его — дело одного кадра.
@@ -225,22 +210,18 @@ class Resident:
         for monitor in self.watched:
             monitor.connect("changed", lambda *_: self.rebuild_later())
 
-        # приоритет не выше событий GDK: иначе показ окна вклинится в чтение
-        # сокета Wayland и будет вечно ждать ответа, который никто не прочтёт
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, self.toggle)
-        # только теперь: без обработчика USR1 просто убил бы процесс
         pid = f"{pid_name}-{os.environ.get('WAYLAND_DISPLAY', '')}.pid"
         Path(GLib.get_user_runtime_dir(), pid).write_text(f"{os.getpid()}\n")
 
     def build(self):
         self.timer = 0
         if self.window and self.window.get_visible():
-            return self.rebuild_later()     # не из-под рук
+            return self.rebuild_later()
         old = self.window
         self.styles.load()
         self.window = self.make_window(self.app)
         self.window.resident = True
-        # экран отключили вместе с окном: спрятать, а не закрыть
         self.window.connect("delete-event", lambda w, _e: w.dismiss() or True)
         self.window.get_child().show_all()
         self.warm_up()
@@ -249,8 +230,6 @@ class Resident:
         return False
 
     def warm_up(self):
-        # GTK грузит значки и шрифты при первой отрисовке; рисуем её за кадром,
-        # чтобы и самое первое открытие не тормозило
         card = self.window.card
         self.window.remove(card)
         stage = Gtk.OffscreenWindow()
@@ -266,7 +245,6 @@ class Resident:
         self.window.add(card)
 
     def rebuild_later(self):
-        # theme.py пишет несколько файлов подряд, ждём последний
         if self.timer:
             GLib.source_remove(self.timer)
         self.timer = GLib.timeout_add(400, self.build)
@@ -279,10 +257,9 @@ class Resident:
             self.window.show()
         return True
 
-
 def run(app_id, css_name, make_window, resident=None):
     """resident — имя pid-файла: остаться в памяти и открываться сразу."""
-    hidden = "--hidden" in sys.argv[1:]     # автозапуск: приготовиться, но не показывать
+    hidden = "--hidden" in sys.argv[1:]
     state = {}
 
     def activate(app):
@@ -294,7 +271,6 @@ def run(app_id, css_name, make_window, resident=None):
                     return
             state["keeper"].toggle()
             return
-        # второй запуск приходит сюда же, в уже работающую программу
         window = app.get_active_window()
         if window:
             window.close()

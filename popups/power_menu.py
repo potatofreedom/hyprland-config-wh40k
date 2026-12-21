@@ -1,30 +1,18 @@
 #!/usr/bin/python3
-"""Меню питания. Открывается по Super+Esc и по кнопке в панели, повторный запуск
-закрывает.
-
-На обоях — название выбранного действия и сколько компьютер уже работает,
-внизу на стекле сами действия. Сама карточка — glass.py.
-
-  ← →  Tab            выбрать
-  Enter               выполнить
-  буква под значком   выполнить сразу; раскладка не важна
-  Esc / щелчок мимо   закрыть
-"""
+"""Меню питания."""
 import subprocess
 import sys
 from collections import namedtuple
 
 from apps import SWAP
 
-WIDTH, HEIGHT = 880, 495    # 16:9, чтобы обои не обрезались
-STRIP = 156                 # высота стекла с кнопками
+WIDTH, HEIGHT = 880, 495
+STRIP = 156
 
 Action = namedtuple("Action", "name title glyph key command")
 
-# значки из lucide: lock-keyhole, door-open, moon-star, snowflake, refresh-ccw-dot, skull
 ACTIONS = [
     Action("lock", "Блокировка", chr(0xE531), "l", ["hyprlock"]),
-    # в Lua-сессии выход зовётся иначе, чем в старой
     Action("logout", "Выход", chr(0xE3D6), "e",
            ["sh", "-c", "hyprctl dispatch 'hl.dsp.exit()' | grep -q ok || hyprctl dispatch exit"]),
     Action("suspend", "Сон", chr(0xE410), "u", ["systemctl", "suspend"]),
@@ -33,11 +21,9 @@ ACTIONS = [
     Action("shutdown", "Выключение", chr(0xE221), "s", ["systemctl", "poweroff"]),
 ]
 
-
 def actions(can_hibernate):
     """Гибернация есть не на каждой машине: нужна подкачка и настроенный resume."""
     return [a for a in ACTIONS if can_hibernate or a.name != "hibernate"]
-
 
 def by_key(char, acts):
     """Действие по букве; та же клавиша в русской раскладке тоже считается."""
@@ -49,10 +35,8 @@ def by_key(char, acts):
             return a
     return None
 
-
 def step(index, by, count):
     return (index + by) % count
-
 
 def uptime(seconds):
     minutes = int(seconds) // 60
@@ -63,8 +47,6 @@ def uptime(seconds):
         return f"{hours} ч {minutes} мин"
     return f"{minutes} мин" if minutes else "меньше минуты"
 
-
-# ===== Окно =====
 def main():
     import glass
     from glass import INSET, Gdk, Gio, GLib, Gtk, styled
@@ -89,7 +71,7 @@ def main():
     class Menu(glass.Popup):
         def __init__(self, app):
             self.acts = actions(can_hibernate())
-            self.at = 0     # блокировка: случайный Enter ничего не сломает
+            self.at = 0
             face = glass.Card(WIDTH, HEIGHT, shade=(0.05, 0.8),
                               panel=(INSET, HEIGHT - INSET - STRIP, WIDTH - 2 * INSET, STRIP))
             super().__init__(app, "power-menu", face)
@@ -137,7 +119,6 @@ def main():
                 (ctx.add_class if n == self.at else ctx.remove_class)("on")
 
         def run(self, act):
-            # сначала убрать слой: он лежит поверх всего, в том числе экрана блокировки
             self.hide()
             subprocess.Popen(act.command, start_new_session=True, stdin=subprocess.DEVNULL,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -161,7 +142,6 @@ def main():
             return True
 
     return glass.run("local.power.menu", "power_menu.css", Menu)
-
 
 if __name__ == "__main__":
     sys.exit(main())

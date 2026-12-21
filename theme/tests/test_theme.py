@@ -15,26 +15,21 @@ import theme  # noqa: E402
 FIXTURES = ROOT / "tests" / "fixtures"
 NAMES = ["forest", "japan", "mono", "dark", "light"]
 
-
 def load(name):
     return json.loads((FIXTURES / f"{name}.json").read_text())
-
 
 def palettes():
     out = {n: load(n) for n in NAMES}
     out["default"] = json.loads((ROOT / "default-palette.json").read_text())
     return out
 
-
 def hls(color):
     r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     return h * 360, l, s
 
-
 def hue_in(h, lo, hi):
     return lo <= h <= hi if lo <= hi else (h >= lo or h <= hi)
-
 
 class Derive(unittest.TestCase):
     def test_contrast_floors(self):
@@ -49,7 +44,6 @@ class Derive(unittest.TestCase):
         for name, pal in palettes().items():
             t = theme.derive(pal)
             with self.subTest(name):
-                # contrast against black below 1.6 means relative luminance below 0.03
                 self.assertLess(theme.contrast(t["bg"], "#000000"), 1.6)
 
     def test_forest_roles(self):
@@ -89,16 +83,13 @@ class Derive(unittest.TestCase):
             with self.subTest(n):
                 self.assertRegex(t[n], r"^#[0-9a-f]{6}$")
 
-
 class BrightBlack(unittest.TestCase):
     def test_bright_black_is_readable(self):
-        # fish autosuggestions and comments are drawn in this colour
         blue_tinted = dict(load("dark"), background="#0c0c30")
         for name, palette in {**palettes(), "blue": blue_tinted}.items():
             with self.subTest(name):
                 t = theme.derive(palette)
                 self.assertGreaterEqual(theme.contrast(t["ansi8"], t["bg"]), 3.0)
-
 
 class Render(unittest.TestCase):
     TOKENS = {"accent": "#f2a53c", "path": "/a b/обои.jpg"}
@@ -114,7 +105,6 @@ class Render(unittest.TestCase):
     def test_render_unknown_raises(self):
         with self.assertRaises(KeyError):
             theme.render("{{nope}}", self.TOKENS)
-
 
 class Apply(unittest.TestCase):
     def setUp(self):
@@ -158,8 +148,6 @@ class Apply(unittest.TestCase):
         default = json.loads((ROOT / "default-palette.json").read_text())
         tokens = json.loads((self.cache / "tokens.json").read_text())
         self.assertEqual(tokens["accent"], theme.derive(default)["accent"])
-
-    # --- wallust gives up on flat pictures ("Not enough colors!") ---
 
     def stubs(self, pixel=None):
         """A PATH with a wallust that always fails and, if `pixel` is given,
@@ -211,8 +199,6 @@ class Apply(unittest.TestCase):
             with self.subTest(dest.name):
                 self.assertNotIn(odd.name, dest.read_text())
 
-    # --- shell prompt (starship): the path sits in a flag painted with the accent ---
-
     def prompt_config(self, name="starship.toml"):
         (self.cache / "palette.json").write_text((FIXTURES / "forest.json").read_text())
         r = self.run_apply()
@@ -234,9 +220,6 @@ class Apply(unittest.TestCase):
         self.assertEqual(colours["accent"], tokens["accent"])
         self.assertEqual(colours["on_accent"], tokens["on_accent"])
 
-    # in kitty the prompt is painted with palette numbers, not ready-made colours:
-    # kitty repaints those in lines that are already on the screen
-
     def test_prompt_for_kitty_names_palette_slots_that_kitty_fills(self):
         cfg, tokens = self.prompt_config("starship-kitty.toml")
         slots = cfg["palettes"][cfg["palette"]]
@@ -244,7 +227,7 @@ class Apply(unittest.TestCase):
         self.assertEqual(set(slots), set(cfg["palettes"]["hex"]))
         for name, slot in slots.items():
             with self.subTest(name):
-                self.assertGreaterEqual(int(slot), 16)     # 0-15 belong to programs
+                self.assertGreaterEqual(int(slot), 16)
                 self.assertIn(f"color{slot} {tokens[name]}", kitty)
 
     def test_prompt_outside_kitty_keeps_ready_made_colours(self):
@@ -271,8 +254,6 @@ class Apply(unittest.TestCase):
         cfg, _ = self.prompt_config()
         for state in ("success_symbol", "error_symbol"):
             self.assertIn("[\ue0b0](fg:prev_bg)", cfg["character"][state])
-
-    # --- the login screen: lives outside $HOME and may not be installed ---
 
     def login_targets(self, folder):
         (self.home / "t.tpl").write_text("accent={{accent}}\n")
@@ -353,7 +334,6 @@ class Apply(unittest.TestCase):
         self.assertEqual((folder / "wallpaper.jpg").read_text(), "old")
 
     def test_extractor_uses_the_fast_backend(self):
-        # "resized" needs over two minutes for an 8K 16-bit PNG, "thumb" three seconds
         cfg = tomllib.loads((ROOT.parent / "wallust" / "wallust.toml").read_text())
         self.assertEqual(cfg["backend"], "thumb")
 
@@ -375,7 +355,6 @@ class Apply(unittest.TestCase):
         self.assertRegex((self.home / "out").read_text(), r"^#[0-9a-f]{6}$")
 
     def test_wallpaper_path_with_spaces(self):
-        # generated files point at a fixed symlink, the symlink points at the picture
         pic = self.home / "мои обои" / "a b.jpg"
         pic.parent.mkdir()
         pic.write_bytes(b"x")
@@ -391,7 +370,6 @@ class Apply(unittest.TestCase):
         r = self.run_apply(targets=targets)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue((self.home / "out").read_text().endswith(", 0.0)"))
-
 
 if __name__ == "__main__":
     unittest.main()

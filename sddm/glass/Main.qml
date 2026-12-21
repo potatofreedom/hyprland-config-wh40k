@@ -1,6 +1,3 @@
-// Экран входа в том же виде, что и экран блокировки (hypr/hyprlock.conf):
-// размытые обои, большие часы, дата акцентным цветом, поле пароля «пилюлей».
-// Цвета и картинку подставляет theme.py при смене обоев (см. theme.conf).
 import QtQuick
 import QtQuick.Effects
 
@@ -17,7 +14,6 @@ Rectangle {
     readonly property color red: config.red
     readonly property color yellow: config.yellow
 
-    // все размеры заданы для 1080p и растягиваются по высоте экрана
     readonly property real u: height / 1080
     readonly property string mono: "JetBrainsMono Nerd Font"
 
@@ -75,7 +71,6 @@ Rectangle {
         color: root.fg
         font.family: manrope.name
         font.pixelSize: 200 * root.u
-        // Manrope — вариативный шрифт: без оси wght он рисуется самым тонким
         font.variableAxes: { "wght": 800 }
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -157,7 +152,6 @@ Rectangle {
     }
 
     // ===== Кто входит =====
-    // имя берётся с прошлого входа; щёлкни по нему или нажми Tab, чтобы сменить
     TextInput {
         id: user
         anchors.horizontalCenter: parent.horizontalCenter
@@ -212,7 +206,6 @@ Rectangle {
         spacing: 9 * root.u
 
         Text {
-            // monitor
             text: "\ue11d"
             color: sessionArea.containsMouse ? root.accent : root.muted
             font.family: lucide.name
@@ -228,7 +221,6 @@ Rectangle {
         }
     }
     MouseArea {
-        // поверх всей строки с названием сессии
         id: sessionArea
         anchors.left: parent.left
         anchors.bottom: parent.bottom
@@ -249,7 +241,6 @@ Rectangle {
 
         Repeater {
             model: [
-                // moon, rotate-cw, power
                 { glyph: "\ue11e", can: sddm.canSuspend, run: function() { sddm.suspend() } },
                 { glyph: "\ue149", can: sddm.canReboot, run: function() { sddm.reboot() } },
                 { glyph: "\ue140", can: sddm.canPowerOff, run: function() { sddm.powerOff() } }

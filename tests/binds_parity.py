@@ -1,24 +1,14 @@
 #!/usr/bin/env python3
-"""Check that no key binding got lost when moving from hyprland.conf to Lua.
-
-usage: binds_parity.py <old hyprland.conf> <output of `hyprctl -j binds`> <binds.lua>
-Exits 1 if a key that used to be bound is not bound any more, or if a command
-some key used to run is nowhere in binds.lua.
-
-hyprctl shows Lua binds as an opaque "__lua" dispatcher, so the keys are
-checked against the running session and the commands against the source.
-"""
+"""Check that no key binding got lost when moving from hyprland.conf to Lua."""
 import json
 import re
 import sys
 
 MODS = {"SHIFT": 1, "CTRL": 4, "CONTROL": 4, "ALT": 8, "SUPER": 64}
 
-# commands that changed on purpose: old -> new
 RENAMED = {
     "~/.local/bin/set-wallpaper.sh": "~/.local/bin/wallpaper.sh random",
 }
-
 
 def old_binds(path):
     variables, binds = {}, {}
@@ -40,10 +30,8 @@ def old_binds(path):
         binds[(mask, key.lower())] = (dispatcher, arg)
     return binds
 
-
 def new_binds(path):
     return {(b["modmask"], b["key"].lower()): b for b in json.load(open(path))}
-
 
 def main():
     old, new = old_binds(sys.argv[1]), new_binds(sys.argv[2])
@@ -55,7 +43,6 @@ def main():
         if dispatcher != "exec":
             continue
         want = RENAMED.get(arg, arg)
-        # binds.lua writes scripts as `bin .. "name.sh args"`
         needle = want.removeprefix("~/.local/bin/")
         if needle not in source:
             wrong.append((k, want, "not found in binds.lua"))
@@ -69,7 +56,6 @@ def main():
         print(f"extra    mods={k[0]} key={k[1]}")
     print(f"{len(missing)} missing, {len(wrong)} changed, {len(extra)} extra")
     return 1 if missing or wrong else 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

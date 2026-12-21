@@ -1,7 +1,10 @@
--- ===== NVIDIA (https://wiki.hypr.land/Nvidia/) =====
-hl.env("LIBVA_DRIVER_NAME", "nvidia")
-hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
-hl.env("NVD_BACKEND", "direct")
+local nvidia = io.open("/proc/driver/nvidia/version")
+if nvidia then
+    nvidia:close()
+    hl.env("LIBVA_DRIVER_NAME", "nvidia")
+    hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+    hl.env("NVD_BACKEND", "direct")
+end
 
 -- ===== Wayland везде =====
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")

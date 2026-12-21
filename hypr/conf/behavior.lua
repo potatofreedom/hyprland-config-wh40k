@@ -18,7 +18,6 @@ hl.config({
         vrr = 0,
         animate_manual_resizes       = true,
         animate_mouse_windowdragging = true,
-        -- GUI-приложение, запущенное из kitty, занимает место терминала
         enable_swallow = true,
         swallow_regex  = "^(kitty)$",
     },

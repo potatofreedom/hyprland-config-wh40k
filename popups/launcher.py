@@ -1,26 +1,15 @@
 #!/usr/bin/python3
-"""Лаунчер. Открывается по Super+D и по шестерёнке в панели, повторный запуск закрывает.
-Живёт в памяти спрятанным, чтобы открываться сразу; будит его popups/launcher.
-
-Слева поиск и все приложения (чаще запускаемые выше), справа на обоях избранное.
-
-  печатать              поиск; раскладка не важна
-  ↑ ↓ Enter             выбрать и запустить
-  Alt+1 … Alt+6         запустить из избранного
-  правая кнопка мыши    закрепить в избранном или убрать
-  Esc / щелчок мимо     закрыть
-"""
+"""Лаунчер."""
 import subprocess
 import sys
 from pathlib import Path
 
 import apps
 
-WIDTH, HEIGHT = 896, 504    # 16:9, как у календаря
-LIST = 560                  # ширина стекла со списком
-FAVS_ON_LEFT = False        # True — поменять половины местами
+WIDTH, HEIGHT = 896, 504
+LIST = 560
+FAVS_ON_LEFT = False
 HOME = Path.home()
-
 
 def main():
     import glass
@@ -48,7 +37,7 @@ def main():
     def title(app):
         name = Gtk.Label(label=app.name, xalign=0)
         name.set_ellipsize(Pango.EllipsizeMode.END)
-        name.set_max_width_chars(1)     # иначе длинное имя раздвинет карточку
+        name.set_max_width_chars(1)
         return name
 
     class Launcher(glass.Popup):
@@ -72,26 +61,24 @@ def main():
         def on_hidden(self):
             self.usage = apps.load_usage(HOME)
             if self.entry.get_text():
-                self.entry.set_text("")     # список обновится сам
+                self.entry.set_text("")
             else:
                 self.refresh()
             self.fill_favourites()
 
-        # ===== Поиск и список =====
         def build_list(self):
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             box.set_size_request(LIST - 28, -1)
             box.set_margin_start(14 if FAVS_ON_LEFT else INSET + 14)
             box.set_margin_end(INSET + 14 if FAVS_ON_LEFT else 14)
             box.set_margin_top(INSET + 14)
-            box.set_margin_bottom(INSET + 11)   # ровно восемь строк
+            box.set_margin_bottom(INSET + 11)
 
             field = styled(Gtk.Box(), "search")
             field.pack_start(styled(Gtk.Label(label=chr(0xE151)), "glyph"), False, False, 0)
             self.entry = Gtk.Entry()
             self.entry.connect("changed", lambda _e: self.refresh())
             self.entry.connect("activate", lambda _e: self.launch_selected())
-            # своя подсказка: встроенную GTK прячет, как только поле в фокусе
             self.hint = styled(Gtk.Label(label="Найти приложение", xalign=0), "hint")
             stack = Gtk.Overlay()
             stack.add(self.entry)
@@ -120,7 +107,6 @@ def main():
             self.list.connect("row-activated", lambda _l, row: self.launch(row.app))
             self.list.connect("button-press-event", self.on_list_click)
             self.scroll = Gtk.ScrolledWindow()
-            # полосы прокрутки не видно, но колесо работает
             self.scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.EXTERNAL)
             self.scroll.add(self.list)
             box.pack_start(self.scroll, True, True, 0)
@@ -140,7 +126,6 @@ def main():
             if not row:
                 return
             near = self.list.get_row_at_index(row.get_index() + by) if row.get_index() + by >= 0 else None
-            # после последнего найденного идут скрытые строки
             if not near or near.app.id not in self.order:
                 return
             self.list.select_row(near)
@@ -155,7 +140,6 @@ def main():
                 self.toggle(row.app)
             return True
 
-        # ===== Избранное =====
         def build_favourites(self):
             self.favs = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8,
                                 valign=Gtk.Align.CENTER)
@@ -188,10 +172,8 @@ def main():
 
         def toggle(self, app):
             apps.toggle_pinned(HOME, self.apps, self.usage, app)
-            # не прямо сейчас: щелчок пришёл из кнопки, которую удалим
             GLib.idle_add(self.fill_favourites)
 
-        # ===== Запуск =====
         def launch_selected(self):
             row = self.list.get_selected_row()
             if row:
@@ -202,12 +184,10 @@ def main():
             apps.count_launch(HOME, app.id)
             try:
                 if info.get_boolean("Terminal"):
-                    # GLib про kitty не знает
                     subprocess.Popen(["kitty", "-e", *apps.argv(info.get_commandline() or "")],
                                      start_new_session=True, cwd=info.get_string("Path") or HOME)
                 else:
                     info.launch([], self.get_display().get_app_launch_context())
-                    # часть программ запускается через D-Bus; дождаться, пока просьба уйдёт
                     Gio.bus_get_sync(Gio.BusType.SESSION).flush_sync()
             except (GLib.Error, OSError, ValueError) as err:
                 subprocess.Popen(["notify-send", app.name, f"Не запустилось: {err}"])
@@ -228,7 +208,6 @@ def main():
             return True
 
     return glass.run("local.launcher.popup", "launcher.css", Launcher, resident="launcher")
-
 
 if __name__ == "__main__":
     sys.exit(main())

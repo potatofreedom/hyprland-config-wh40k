@@ -1,21 +1,12 @@
 #!/usr/bin/python3
-"""Календарь под часами. Открывается щелчком по времени или дате в панели,
-повторный запуск закрывает.
-
-Слева на обоях время и дата, справа месяц на стекле. Сама карточка — glass.py.
-
-  ← →  или колесо   месяц
-  ↑ ↓               год
-  Home / щелчок по названию месяца   сегодня
-  Esc / щелчок мимо                  закрыть
-"""
+"""Календарь под часами."""
 import calendar
 import sys
 from datetime import date, datetime
 
-WIDTH, HEIGHT = 720, 404    # 16:9, чтобы обои не обрезались
-TOP = 54                    # панель 8 + 38 и ещё 8 до карточки
-PANEL = 356                 # ширина стекла с сеткой
+WIDTH, HEIGHT = 720, 404
+TOP = 54
+PANEL = 356
 
 MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль",
           "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
@@ -24,8 +15,6 @@ MONTHS_OF = ["января", "февраля", "марта", "апреля", "м
 DAYS = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
 DAYS_SHORT = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"]
 
-
-# ===== Даты =====
 def weeks(year, month):
     """Шесть недель с понедельника. Всегда шесть, чтобы карточка не прыгала."""
     first = date(year, month, 1).toordinal()
@@ -34,22 +23,17 @@ def weeks(year, month):
     return [[date.fromordinal(min(max(start + 7 * w + d, 1), last)) for d in range(7)]
             for w in range(6)]
 
-
 def shift(year, month, by):
     n = year * 12 + month - 1 + by
     n = min(max(n, 12), 9999 * 12 + 11)
     return n // 12, n % 12 + 1
 
-
 def long_date(day):
     return f"{DAYS[day.weekday()]}, {day.day} {MONTHS_OF[day.month - 1]}"
-
 
 def month_title(year, month):
     return f"{MONTHS[month - 1]} {year}"
 
-
-# ===== Окно =====
 def main():
     import glass
     from glass import INSET, Gdk, GLib, Gtk, styled
@@ -89,7 +73,6 @@ def main():
             self.title = styled(Gtk.Button(relief=Gtk.ReliefStyle.NONE), "month")
             self.title.connect("clicked", lambda _b: self.go_today())
             head.pack_start(self.title, False, False, 0)
-            # chevron-right, chevron-left (pack_end кладёт справа налево)
             for glyph, by in ((chr(0xE06F), 1), (chr(0xE06E), -1)):
                 b = styled(Gtk.Button(label=glyph, relief=Gtk.ReliefStyle.NONE), "nav")
                 b.connect("clicked", lambda _b, by=by: self.move(by))
@@ -124,7 +107,7 @@ def main():
             now = datetime.now()
             self.clock.set_text(now.strftime("%H:%M"))
             self.day.set_text(long_date(now.date()))
-            if now.date() != self.today:    # окно пережило полночь
+            if now.date() != self.today:
                 self.today = now.date()
                 self.fill()
             return True
@@ -138,8 +121,6 @@ def main():
             self.fill()
 
         def on_scroll(self, _widget, event):
-            # щелчок колеса приходит дважды: как шаг и как плавная прокрутка; берём вторую.
-            # Тачпад шлёт мелкие доли — копим до целого шага.
             if event.direction != Gdk.ScrollDirection.SMOOTH:
                 return True
             self.scrolled += event.delta_y
@@ -160,7 +141,6 @@ def main():
             return True
 
     return glass.run("local.calendar.popup", "calendar.css", Calendar)
-
 
 if __name__ == "__main__":
     sys.exit(main())

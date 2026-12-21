@@ -5,14 +5,11 @@ import fcntl, os, pty, re, select, shutil, signal, struct, sys, tempfile, termio
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()=>][0B]?")
 
-
 def logo(name):
     with open(f"{REPO}/fastfetch/{name}.txt") as f:
         return f.read().split()
 
-
 BIG, MEDIUM, SMALL = logo("logo"), logo("logo-medium"), logo("logo-small")
-
 
 @unittest.skipUnless(shutil.which("fish") and shutil.which("fastfetch"), "нет fish или fastfetch")
 class FF(unittest.TestCase):
@@ -109,7 +106,6 @@ class FF(unittest.TestCase):
         out = self.type("ff --version")
         self.assertIn("fastfetch", out)
         self.assertNotIn("Kernel", out)
-
 
 if __name__ == "__main__":
     unittest.main()

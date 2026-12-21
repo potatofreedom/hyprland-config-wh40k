@@ -1,5 +1,3 @@
--- Связанные столы: какой стол на каком экране должен открыться.
--- Hyprland подменён: запоминаем, что модуль у него попросил.
 local root = arg[1] or "."
 local fail = 0
 local function check(name, ok)
@@ -36,7 +34,6 @@ local function setup(monitors, workspaces)
 end
 
 local function two(focused, a, b)
-    -- внешний экран стоит в списке первым: главным всё равно должен стать встроенный
     return { { name = "HDMI-A-1", id = 1, on = b, focused = focused == 2 },
              { name = "eDP-1", id = 0, on = a, focused = focused == 1 } }
 end
@@ -74,7 +71,6 @@ on["workspace.active"]({ id = 2, special = false, monitor = { name = "eDP-1" } }
 d.go(5)
 check("с одним экраном всё как раньше", str(asked) == "focus 5")
 
--- колесо: только столы, где есть окна хотя бы на одном экране
 local busy = { { id = 1, windows = 1 }, { id = 2, windows = 0 }, { id = 14, windows = 2 }, { id = -99, windows = 1 } }
 d, asked = setup(two(1, 1, 11), busy)
 d.step(1)

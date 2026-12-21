@@ -12,11 +12,9 @@ hl.animation({ leaf = "windowsOut",  enabled = true, speed = 4,  bezier = "out",
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 5,  bezier = "glide" })
 hl.animation({ leaf = "fade",        enabled = true, speed = 6,  bezier = "default" })
 hl.animation({ leaf = "border",      enabled = true, speed = 6,  bezier = "default" })
--- тёмная полоса на рамке активного окна медленно ходит по кругу
 hl.animation({ leaf = "borderangle", enabled = true, speed = 60, bezier = "linear",   style = "loop" })
 hl.animation({ leaf = "workspaces",  enabled = true, speed = 5,  bezier = "overshot", style = "slide" })
 hl.animation({ leaf = "layers",      enabled = true, speed = 4,  bezier = "glide" })
--- лаунчер, календарь, уведомления: появляются плавно, но печатать можно сразу
 hl.animation({ leaf = "layersIn",    enabled = true, speed = 3,  bezier = "soft",     style = "fade" })
 hl.animation({ leaf = "layersOut",   enabled = true, speed = 2,  bezier = "soft",     style = "fade" })
 hl.animation({ leaf = "fadeLayersIn",  enabled = true, speed = 2,   bezier = "soft" })

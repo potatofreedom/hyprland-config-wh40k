@@ -1,5 +1,4 @@
 #!/bin/bash
-# Скрипт скриншотов для Hyprland
 
 SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
 mkdir -p "$SCREENSHOT_DIR"
@@ -26,6 +25,5 @@ case "$1" in
         ;;
 esac
 
-# Копируем в буфер обмена
 wl-copy < "$FILENAME"
 notify-send "Screenshot" "Saved: $FILENAME" -i camera -a "Screenshot"

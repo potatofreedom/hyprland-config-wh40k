@@ -1,5 +1,3 @@
-/* Три стеклянных острова. Цвета — из colors.css, его переписывает theme.py
-   при каждой смене обоев, поэтому ни одного hex-кода здесь нет. */
 @import "colors.css";
 
 * {
@@ -46,7 +44,7 @@ window#waybar {
     min-width: 14px;
     min-height: 24px;
     margin: 6px 1.5px;
-    /* римские цифры разной ширины: без полей VII и VIII слипаются */
+
     padding: 0 5px;
     border-radius: 8px;
     background: none;
@@ -69,7 +67,6 @@ window#waybar {
     color: @fg;
 }
 
-/* visible — тот же стол на экране, где сейчас нет фокуса */
 #workspaces button.active,
 #workspaces button.visible {
     background: @accent;
@@ -107,7 +104,7 @@ window#waybar.empty #window {
     font-size: 16px;
     font-weight: 700;
     color: @accent;
-    /* моноширинное двоеточие занимает целую клетку — подтягиваем цифры */
+
     margin: 0 -2px;
     text-shadow: 0 0 8px @glow_text;
 }
@@ -148,7 +145,6 @@ window#waybar.empty #window {
     color: @muted;
 }
 
-/* черта отделяет нагрузку от остальных значков, как у музыки */
 #memory {
     margin-right: 4px;
     padding-right: 14px;

@@ -1,6 +1,4 @@
 #!/bin/sh
-# Показать или спрятать лаунчер. Он запущен заранее и ждёт сигнала, поэтому
-# открывается сразу; если его нет — запускаем. --hidden — для автозапуска.
 read -r pid 2>/dev/null < "$XDG_RUNTIME_DIR/launcher-$WAYLAND_DISPLAY.pid"
 if [ -n "$pid" ] && grep -qs 'launcher\.py' "/proc/$pid/cmdline"; then
     [ "$1" = --hidden ] || kill -USR1 "$pid"

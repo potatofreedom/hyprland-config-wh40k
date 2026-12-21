@@ -1,5 +1,4 @@
 #!/bin/bash
-# Все проверки разом. Запускать из любой папки.
 cd "$(dirname "$0")/.." || exit 1
 fail=0
 
@@ -35,6 +34,10 @@ else
     echo "lua не установлен, пропускаю"
 fi
 
+echo "== железо и установщик"
+tests/hardware_test.sh </dev/null | grep -v '^ok'
+[ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
+
 echo "== link.sh"
 tests/link_test.sh | grep -v '^ok'
 [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
@@ -44,12 +47,10 @@ tests/sddm_test.sh | grep -v '^ok'
 [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
 
 echo "== старый синтаксис hyprctl dispatch"
-# в Lua-сессии `hyprctl dispatch exit` и подобное — ошибка; нужна форма hl.dsp.*
 old=$(grep -rnE "hyprctl dispatch [a-z]" hypr waybar scripts kitty wofi popups 2>/dev/null | grep -vE "hl\\.dsp|dispatch function")
 [ -z "$old" ] || { echo "$old"; fail=1; }
 
 echo "== значки записаны кодами"
-# сырые символы из приватной области Unicode не видны в редакторе и на GitHub — только \\uXXXX
 raw=$(grep -rlP '[\x{e000}-\x{f8ff}]' theme/templates sddm/glass waybar/config.jsonc 2>/dev/null)
 [ -z "$raw" ] || { echo "$raw"; fail=1; }
 

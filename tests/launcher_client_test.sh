@@ -1,5 +1,4 @@
 #!/bin/bash
-# popups/launcher: будит уже запущенный лаунчер сигналом, а если его нет — запускает.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 D=$(mktemp -d); pids=(); trap 'kill "${pids[@]}" 2>/dev/null; rm -rf "$D"' EXIT
@@ -18,7 +17,6 @@ check "not running: starts it"          '[ "$(log)" = "start " ]'
 "$D/bin/launcher" --hidden
 check "autostart: starts it hidden"     '[ "$(log)" = "start --hidden" ]'
 
-# настоящий: в командной строке есть launcher.py
 printf 'trap "touch %s/woken" USR1; touch %s/ready; while :; do sleep 0.05; done\n' "$D" "$D" > "$D/fake"
 bash "$D/fake" popups/launcher.py & pids+=($!); echo $! > "$PIDFILE"; wait_for "$D/ready"
 "$D/bin/launcher"; wait_for "$D/woken"
@@ -26,7 +24,6 @@ check "running: wakes it"               '[ -e "$D/woken" ] && [ -z "$(log)" ]'
 rm -f "$D/woken"; "$D/bin/launcher" --hidden; sleep 0.2
 check "autostart does not pop it up"    '[ ! -e "$D/woken" ] && [ -z "$(log)" ]'
 
-# номер процесса достался чужой программе: USR1 бы её убил
 sleep 30 & other=$!; pids+=($other); echo $other > "$PIDFILE"
 "$D/bin/launcher"; sleep 0.1
 check "never signals a stranger"        'kill -0 $other 2>/dev/null && [ "$(log)" = "start " ]'

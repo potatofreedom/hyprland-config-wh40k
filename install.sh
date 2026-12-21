@@ -1,179 +1,206 @@
 #!/bin/bash
-# ╔══════════════════════════════════════════════════╗
-# ║  Hyprland Config Installer                       ║
-# ║  Копирует конфиги из репозитория в ~/.config     ║
-# ╚══════════════════════════════════════════════════╝
-
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/scripts/hardware.sh"
 
-# Цвета
-GREEN='\033[0;32m'
-BLUE='\033[0;34m'
-PURPLE='\033[0;35m'
-YELLOW='\033[1;33m'
-RED='\033[0;31m'
-NC='\033[0m' # No Color
+usage() {
+    cat <<EOF
+usage: install.sh [--dry-run] [--no-packages] [--no-system]
+
+  --dry-run       only show what would be done
+  --no-packages   don't offer to install packages
+  --no-system     skip the part that needs sudo (NVIDIA, iwd, SDDM)
+
+The NVIDIA driver is picked from the card. To choose yourself:
+  NVIDIA_DRIVER=open|580xx|nouveau ./install.sh
+EOF
+}
+
+DRY=0 PACKAGES=1 SYSTEM=1
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run)     DRY=1 ;;
+        --no-packages) PACKAGES=0 ;;
+        --no-system)   SYSTEM=0 ;;
+        -h|--help)     usage; exit 0 ;;
+        *)             usage >&2; exit 2 ;;
+    esac
+done
+
+GREEN='\033[0;32m' BLUE='\033[0;34m' PURPLE='\033[0;35m' YELLOW='\033[1;33m' NC='\033[0m'
+
+step() { echo -e "${YELLOW}[$1/7] $2${NC}"; }
+note() { echo -e "  ${BLUE}$1${NC} $2"; }
+
+run() {
+    if ((DRY)); then
+        echo "    $*"
+    else
+        "$@"
+    fi
+}
+
+confirm() {
+    if ((DRY)); then
+        echo "  $1 [y/N] y"
+        return 0
+    fi
+    read -p "  $1 [y/N] " -n 1 -r
+    echo
+    [[ $REPLY =~ ^[Yy]$ ]]
+}
+
+BASE_PACKAGES=(
+    hyprland hyprlock hypridle hyprpicker awww
+    xdg-desktop-portal-hyprland xdg-desktop-portal-gtk qt5-wayland qt6-wayland polkit-kde-agent
+    pipewire pipewire-pulse wireplumber pamixer pavucontrol playerctl brightnessctl
+    waybar kitty fish starship wofi dunst cava fastfetch btop eza bat zoxide thunar
+    grim slurp wl-clipboard cliphist jq libnotify ffmpeg
+    python python-gobject python-cairo gtk3 gtk-layer-shell
+    ttf-jetbrains-mono-nerd noto-fonts noto-fonts-cjk noto-fonts-emoji
+    qt5ct kvantum papirus-icon-theme blueman bluez-utils sddm
+)
+AUR_PACKAGES=(wallust bibata-cursor-theme-bin catppuccin-gtk-theme-mocha kvantum-theme-catppuccin-git)
 
 echo -e "${PURPLE}"
 echo "  ╔══════════════════════════════════════╗"
-echo "  ║   Hyprland Config Installer          ║"
-echo "  ║   Glass + colors from wallpaper      ║"
+echo "  ║   Hyprland config installer          ║"
+echo "  ║   glass + colours from wallpaper     ║"
 echo "  ╚══════════════════════════════════════╝"
 echo -e "${NC}"
+((DRY)) && echo "  dry run: nothing is changed, commands are only printed"
 
-# ===== Бэкап существующих конфигов =====
-echo -e "${YELLOW}[1/7] Creating backups...${NC}"
+step 1 "Hardware and packages"
+
+NVIDIA=$(nvidia_choice)
+MODULE=$(nvidia_module_package)
+
+echo "  CPU     $(cpu_vendor)"
+while read -r vendor id; do
+    [ -n "$vendor" ] || continue
+    if [ "$vendor" = nvidia ]; then
+        echo "  GPU     nvidia $id  ->  driver: $NVIDIA"
+    else
+        echo "  GPU     $vendor $id"
+    fi
+done < <(gpus)
+is_laptop && echo "  laptop  yes" || echo "  laptop  no"
+
+case "$NVIDIA" in
+    580xx)   echo "  This card is too old for the current NVIDIA driver, it gets the 580 branch from AUR." ;;
+    nouveau) echo "  This card is too old for any NVIDIA driver that Hyprland works with, it stays on nouveau." ;;
+esac
+
+pacman_list=("${BASE_PACKAGES[@]}")
+aur_list=("${AUR_PACKAGES[@]}")
+while IFS=: read -r where name; do
+    case "$where" in
+        pacman) pacman_list+=("$name") ;;
+        aur)    aur_list+=("$name") ;;
+    esac
+done < <(hardware_packages)
+
+if ((PACKAGES)); then
+    if ! command -v pacman > /dev/null; then
+        echo "  No pacman here. Install these with your package manager:"
+        echo "    ${pacman_list[*]} ${aur_list[*]}"
+    elif confirm "Install packages (${#pacman_list[@]} from the repos, ${#aur_list[@]} from AUR)?"; then
+        run sudo pacman -S --needed "${pacman_list[@]}"
+        helper=$(command -v yay || command -v paru || true)
+        if [ -n "$helper" ]; then
+            run "$helper" -S --needed "${aur_list[@]}"
+        else
+            echo "  No yay or paru found. Install these from AUR yourself:"
+            echo "    ${aur_list[*]}"
+        fi
+    fi
+fi
+
+step 2 "Backup"
 BACKUP_DIR="$HOME/.config-backup-$(date +%Y%m%d_%H%M%S)"
-# внутри тот же вид, что и в домашней папке: откат — одна команда cp (см. README)
-mkdir -p "$BACKUP_DIR/.config"
+run mkdir -p "$BACKUP_DIR/.config"
 
 for dir in hypr kitty fish waybar wofi dunst cava fastfetch wallust gtk-3.0 gtk-4.0 qt5ct Kvantum fontconfig; do
     if [ -d "$HOME/.config/$dir" ]; then
-        cp -r "$HOME/.config/$dir" "$BACKUP_DIR/.config/"
-        echo "  Backed up: ~/.config/$dir"
+        run cp -r "$HOME/.config/$dir" "$BACKUP_DIR/.config/"
+        echo "  backed up ~/.config/$dir"
     fi
 done
-
 if [ -f "$HOME/.config/starship.toml" ]; then
-    cp "$HOME/.config/starship.toml" "$BACKUP_DIR/.config/"
-    echo "  Backed up: ~/.config/starship.toml"
+    run cp "$HOME/.config/starship.toml" "$BACKUP_DIR/.config/"
+    echo "  backed up ~/.config/starship.toml"
 fi
+echo -e "${GREEN}  old files go to $BACKUP_DIR${NC}"
 
-echo -e "${GREEN}  Backups saved to: $BACKUP_DIR${NC}"
+step 3 "Shell, fastfetch, wallpaper"
+for dir in .config/fish/conf.d .config/fastfetch .config/gtk-3.0 .config/gtk-4.0 .config/qt5ct \
+           .config/Kvantum .config/fontconfig .icons/default .local/bin Pictures/Wallpapers Pictures/Screenshots; do
+    run mkdir -p "$HOME/$dir"
+done
 
-# ===== Создание директорий =====
-echo -e "${YELLOW}[2/7] Creating directories...${NC}"
-mkdir -p "$HOME/.config/hypr"
-mkdir -p "$HOME/.config/kitty"
-mkdir -p "$HOME/.config/fish/conf.d"
-mkdir -p "$HOME/.config/waybar"
-mkdir -p "$HOME/.config/wofi"
-mkdir -p "$HOME/.config/dunst"
-mkdir -p "$HOME/.config/cava"
-mkdir -p "$HOME/.config/fastfetch"
-mkdir -p "$HOME/.config/wallust/templates"
-mkdir -p "$HOME/.config/gtk-3.0"
-mkdir -p "$HOME/.config/gtk-4.0"
-mkdir -p "$HOME/.config/qt5ct"
-mkdir -p "$HOME/.config/Kvantum"
-mkdir -p "$HOME/.config/fontconfig"
-mkdir -p "$HOME/.icons/default"
-mkdir -p "$HOME/.local/bin"
-mkdir -p "$HOME/Pictures/Wallpapers"
-mkdir -p "$HOME/Pictures/Screenshots"
+run cp "$SCRIPT_DIR/fish/config.fish" "$HOME/.config/fish/"
+run cp "$SCRIPT_DIR"/fish/conf.d/*.fish "$HOME/.config/fish/conf.d/"
+run cp "$SCRIPT_DIR/fastfetch/config.jsonc" "$SCRIPT_DIR/fastfetch"/logo*.txt "$HOME/.config/fastfetch/"
+run cp --update=none "$SCRIPT_DIR"/wallpapers/* "$HOME/Pictures/Wallpapers/"
 
-# ===== Копирование конфигов =====
-echo -e "${YELLOW}[3/7] Copying config files...${NC}"
+step 4 "Linking configs, generating colours"
+if ((DRY)); then
+    BACKUP_DIR="$BACKUP_DIR" "$SCRIPT_DIR/scripts/link.sh" --dry-run | sed 's/^/    /'
+else
+    BACKUP_DIR="$BACKUP_DIR" "$SCRIPT_DIR/scripts/link.sh"
+fi
+note "Hyprland, Waybar, Kitty, Wofi, cava, popups" "linked"
 
-# Fish
-cp "$SCRIPT_DIR/fish/config.fish" "$HOME/.config/fish/"
-cp "$SCRIPT_DIR"/fish/conf.d/*.fish "$HOME/.config/fish/conf.d/"
-echo -e "  ${BLUE}Fish${NC} config installed"
+step 5 "GTK/Qt themes, cursor, fonts"
+run cp "$SCRIPT_DIR/gtk/settings.ini"         "$HOME/.config/gtk-3.0/settings.ini"
+run cp "$SCRIPT_DIR/gtk/gtk4-settings.ini"    "$HOME/.config/gtk-4.0/settings.ini"
+run cp "$SCRIPT_DIR/qt5ct/qt5ct.conf"         "$HOME/.config/qt5ct/qt5ct.conf"
+run cp "$SCRIPT_DIR/kvantum/kvantum.kvconfig" "$HOME/.config/Kvantum/kvantum.kvconfig"
+run cp "$SCRIPT_DIR/cursor/index.theme"       "$HOME/.icons/default/index.theme"
+run cp "$SCRIPT_DIR/fontconfig/fonts.conf"    "$HOME/.config/fontconfig/fonts.conf"
 
-# Fastfetch
-cp "$SCRIPT_DIR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/"
-cp "$SCRIPT_DIR/fastfetch"/logo*.txt "$HOME/.config/fastfetch/"
-echo -e "  ${BLUE}Fastfetch${NC} config installed"
-
-# Обои со скриншотов; свои с таким же именем не трогаем
-cp -n "$SCRIPT_DIR"/wallpapers/* "$HOME/Pictures/Wallpapers/"
-
-# Starship: ~/.config/starship.toml и starship-kitty.toml пишет theme.py из шаблона
-# (шаг ниже), в цветах обоев; какой из них брать, решает fish/conf.d/prompt.fish
-
-# ===== Hyprland, панель, терминал, скрипты, шрифты =====
-# Эти конфиги не копируются, а линкуются из репозитория (scripts/link.sh):
-# правишь файл в ~/.config — правишь репозиторий. Там же генерируются цвета.
-echo -e "${YELLOW}[4/7] Linking configs + generating colors...${NC}"
-
-BACKUP_DIR="$BACKUP_DIR" "$SCRIPT_DIR/scripts/link.sh"
-echo -e "  ${BLUE}Hyprland, Waybar, Kitty, Wofi, cava${NC} linked"
-
-# ===== Темы GTK/Qt, курсор, шрифты =====
-echo -e "${YELLOW}[5/7] Setting up GTK/Qt themes, cursor, fonts...${NC}"
-
-# GTK 3.0
-cp "$SCRIPT_DIR/gtk/settings.ini" "$HOME/.config/gtk-3.0/settings.ini"
-echo -e "  ${BLUE}GTK 3.0${NC} theme config installed"
-
-# GTK 4.0
-cp "$SCRIPT_DIR/gtk/gtk4-settings.ini" "$HOME/.config/gtk-4.0/settings.ini"
-echo -e "  ${BLUE}GTK 4.0${NC} theme config installed"
-
-# Qt5ct
-cp "$SCRIPT_DIR/qt5ct/qt5ct.conf" "$HOME/.config/qt5ct/qt5ct.conf"
-echo -e "  ${BLUE}qt5ct${NC} config installed"
-
-# Kvantum
-cp "$SCRIPT_DIR/kvantum/kvantum.kvconfig" "$HOME/.config/Kvantum/kvantum.kvconfig"
-echo -e "  ${BLUE}Kvantum${NC} config installed"
-
-# Cursor (Bibata)
-cp "$SCRIPT_DIR/cursor/index.theme" "$HOME/.icons/default/index.theme"
-echo -e "  ${BLUE}Bibata cursor${NC} default theme set"
-
-# Fontconfig
-cp "$SCRIPT_DIR/fontconfig/fonts.conf" "$HOME/.config/fontconfig/fonts.conf"
-echo -e "  ${BLUE}Fontconfig${NC} rendering config installed"
-
-# ===== Обои =====
-echo -e "${YELLOW}[6/7] Wallpaper...${NC}"
-
-if [ -n "$WAYLAND_DISPLAY" ] && pgrep -x awww-daemon > /dev/null; then
+step 6 "Wallpaper"
+if ((DRY)); then
+    echo "    wallpaper.sh restore"
+elif [ -n "$WAYLAND_DISPLAY" ] && pgrep -x awww-daemon > /dev/null; then
     "$HOME/.local/bin/wallpaper.sh" restore || true
 else
-    echo "  Обои и цвета применятся при первом входе в Hyprland"
+    echo "  wallpaper and colours are applied on the first login to Hyprland"
 fi
 
-# ===== Системные конфиги (требуют sudo) =====
-echo -e "${YELLOW}[7/7] System configs (requires sudo)...${NC}"
+step 7 "System files (sudo)"
+if ((SYSTEM)); then
+    if [ -n "$MODULE" ] && confirm "NVIDIA: modprobe options, initramfs hook, suspend services?"; then
+        run sudo install -Dm644 -b -S .bak "$SCRIPT_DIR/system/nvidia.conf" /etc/modprobe.d/nvidia.conf
+        if [ -f "$SYSROOT/etc/mkinitcpio.conf" ]; then
+            hook=$(mktemp)
+            awk -v module="$MODULE" -v kernels="$(installed_kernels)" '
+                /@MODULE@/ { print "Target=" module; next }
+                /@KERNELS@/ { n = split(kernels, k, " "); for (i = 1; i <= n; i++) print "Target=" k[i]; next }
+                { print }' "$SCRIPT_DIR/system/nvidia.hook" > "$hook"
+            ((DRY)) && sed 's/^/      | /' "$hook"
+            run sudo install -Dm644 "$hook" /etc/pacman.d/hooks/nvidia.hook
+            rm -f "$hook"
+        fi
+        run sudo systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service
+        note "NVIDIA" "done. For early KMS see INSTALL.md, the part about mkinitcpio"
+    fi
 
-read -p "  Install system configs (NVIDIA, SDDM, iwd)? [y/N] " -n 1 -r
+    if systemctl is-enabled -q iwd 2> /dev/null && confirm "iwd: put my /etc/iwd/main.conf (yours is kept as main.conf.bak)?"; then
+        run sudo install -Dm644 -b -S .bak "$SCRIPT_DIR/system/iwd-main.conf" /etc/iwd/main.conf
+    fi
+
+    if command -v sddm > /dev/null && confirm "SDDM: install the login screen theme?"; then
+        run sudo "$SCRIPT_DIR/sddm/install.sh"
+    fi
+else
+    echo "  skipped"
+fi
+
 echo
-if [[ $REPLY =~ ^[Yy]$ ]]; then
-    # NVIDIA
-    sudo cp "$SCRIPT_DIR/system/nvidia.conf" /etc/modprobe.d/nvidia.conf
-    echo -e "  ${BLUE}NVIDIA${NC} modprobe config installed"
-
-    sudo mkdir -p /etc/pacman.d/hooks
-    sudo cp "$SCRIPT_DIR/system/nvidia.hook" /etc/pacman.d/hooks/nvidia.hook
-    echo -e "  ${BLUE}NVIDIA${NC} pacman hook installed"
-
-    # iwd
-    sudo mkdir -p /etc/iwd
-    sudo cp "$SCRIPT_DIR/system/iwd-main.conf" /etc/iwd/main.conf
-    echo -e "  ${BLUE}iwd${NC} config installed"
-
-    # SDDM: экран входа в том же виде, что и экран блокировки
-    sudo "$SCRIPT_DIR/sddm/install.sh"
-    echo -e "  ${BLUE}SDDM${NC} login theme installed"
-fi
-
-# ===== Готово =====
-echo ""
-echo -e "${GREEN}╔══════════════════════════════════════════════════════╗${NC}"
-echo -e "${GREEN}║  Installation complete!                              ║${NC}"
-echo -e "${GREEN}╚══════════════════════════════════════════════════════╝${NC}"
-echo ""
-echo -e "  Backups: ${BLUE}$BACKUP_DIR${NC}"
-echo ""
-echo -e "  ${PURPLE}Что установлено:${NC}"
-echo "  ✓ Hyprland (Lua) + hyprlock + hypridle"
-echo "  ✓ Waybar, Kitty, Wofi, Dunst, cava — цвета из обоев"
-echo "  ✓ Шрифты Lucide и Manrope"
-echo "  ✓ GTK/Qt темы (Catppuccin Mocha)"
-echo "  ✓ Bibata курсор + fontconfig"
-echo "  ✓ Скрипты (обои, скриншоты, пипетка)"
-echo "  Старые файлы, если были: ~/.config-backup-*"
-echo ""
-echo -e "  ${PURPLE}Доп. пакеты для тем (если ещё не установлены):${NC}"
-echo -e "  ${YELLOW}yay -S catppuccin-gtk-theme-mocha kvantum-theme-catppuccin-git wallust${NC}"
-echo ""
-echo -e "  ${PURPLE}Следующие шаги:${NC}"
-echo "  1. Свои обои клади в ~/Pictures/Wallpapers/ (одни там уже лежат)"
-echo "  2. Перезайди в Hyprland (Super+Shift+M)"
-echo "  3. Нажми Super+Shift+W для смены обоев + авто-цвета"
-echo "  4. Enjoy! 🎨"
-echo ""
+echo -e "${GREEN}Done.${NC} Old files, if there were any: $BACKUP_DIR"
+echo
+echo "  1. your own wallpapers go to ~/Pictures/Wallpapers (one is already there)"
+echo "  2. log out and into Hyprland again (Super+Shift+M)"
+echo "  3. Super+Shift+W picks the next wallpaper and recolours everything"

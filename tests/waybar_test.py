@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Sanity checks for waybar/config.jsonc that don't need a running bar.
-
-usage: waybar_test.py [config.jsonc]
-"""
+"""Sanity checks for waybar/config.jsonc that don't need a running bar."""
 import json
 import pathlib
 import re
@@ -13,12 +10,10 @@ path = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else
 text = path.read_text(encoding="utf-8")
 failures = []
 
-
 def check(name, ok):
     print(("ok   " if ok else "FAIL ") + name)
     if not ok:
         failures.append(name)
-
 
 try:
     cfg = json.loads(re.sub(r"^\s*//.*$", "", text, flags=re.M))
@@ -26,7 +21,6 @@ except json.JSONDecodeError as e:
     print(f"FAIL config is not valid JSON: {e}")
     sys.exit(1)
 
-# modules that work without a section of their own
 BUILTIN_OK = {"tray"}
 
 used = [m for side in ("modules-left", "modules-center", "modules-right") for m in cfg.get(side, [])]
@@ -44,27 +38,20 @@ for name, section in cfg.items():
                 or "/" in name:
             check(f"{name} is placed on the bar", False)
 
-# waybar 0.15: an image module without "interval" redraws every millisecond
-# and the whole bar never appears
 for name, section in cfg.items():
     if name.split("#")[0] == "image":
         check(f"{name} has an interval", "interval" in section)
-        # the image module does not expand "~": the picture silently never shows
         check(f"{name} path has no tilde", "~" not in section.get("path", ""))
 
-# the clock is made of several modules: a click on any of them opens the calendar
 for name in cfg.get("modules-center", []):
     check(f"{name} opens the calendar", "calendar-popup" in cfg[name].get("on-click", ""))
 
-# the load of the machine: temperature and memory
 for name in ("temperature", "memory"):
     check(f"{name} is on the right island", name in cfg.get("modules-right", []) and name in cfg)
-# hwmon numbers change between boots, so the sensor is found by its device
 temperature = json.dumps(cfg.get("temperature", {}))
 check("temperature sensor is not tied to a hwmon number", not re.search(r"hwmon\d", temperature))
 check("temperature sensor is a CPU one", "coretemp" in temperature)
 
-# icon glyphs must be \u escapes, raw private-use characters are invisible in editors
 check("no raw private-use glyphs", not re.search("[-]", text))
 
 sys.exit(1 if failures else 0)

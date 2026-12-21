@@ -22,5 +22,4 @@ hl.config({
     },
 })
 
--- три пальца вбок — переключение рабочих столов
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })

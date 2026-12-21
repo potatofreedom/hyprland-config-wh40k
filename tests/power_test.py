@@ -6,7 +6,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "popups"))
 import power_menu as menu  # noqa: E402
 
-
 class Actions(unittest.TestCase):
     def names(self, **kw):
         return [a.name for a in menu.actions(**kw)]
@@ -25,7 +24,7 @@ class Actions(unittest.TestCase):
         self.assertEqual(run["suspend"], ["systemctl", "suspend"])
         self.assertEqual(run["hibernate"], ["systemctl", "hibernate"])
         self.assertEqual(run["lock"], ["hyprlock"])
-        self.assertIn("hl.dsp.exit()", " ".join(run["logout"]))    # Lua-сессия
+        self.assertIn("hl.dsp.exit()", " ".join(run["logout"]))
 
     def test_every_action_has_its_own_key_and_icon(self):
         acts = menu.actions(can_hibernate=True)
@@ -34,8 +33,7 @@ class Actions(unittest.TestCase):
         for a in acts:
             with self.subTest(a.name):
                 self.assertTrue(a.title)
-                self.assertTrue(0xE000 <= ord(a.glyph) <= 0xF8FF)   # значок из lucide
-
+                self.assertTrue(0xE000 <= ord(a.glyph) <= 0xF8FF)
 
 class Keys(unittest.TestCase):
     def setUp(self):
@@ -46,8 +44,8 @@ class Keys(unittest.TestCase):
         self.assertEqual(menu.by_key("s", self.acts).name, "shutdown")
 
     def test_keyboard_layout_and_caps_do_not_matter(self):
-        self.assertEqual(menu.by_key("к", self.acts).name, "reboot")     # r на русской
-        self.assertEqual(menu.by_key("Ы", self.acts).name, "shutdown")   # S
+        self.assertEqual(menu.by_key("к", self.acts).name, "reboot")
+        self.assertEqual(menu.by_key("Ы", self.acts).name, "shutdown")
         self.assertEqual(menu.by_key("L", self.acts).name, "lock")
 
     def test_other_keys_do_nothing(self):
@@ -63,14 +61,12 @@ class Keys(unittest.TestCase):
         self.assertEqual(menu.step(4, 1, 5), 0)
         self.assertEqual(menu.step(2, 1, 5), 3)
 
-
 class Uptime(unittest.TestCase):
     def test_words(self):
         self.assertEqual(menu.uptime(40), "меньше минуты")
         self.assertEqual(menu.uptime(12 * 60 + 5), "12 мин")
         self.assertEqual(menu.uptime(3 * 3600 + 12 * 60), "3 ч 12 мин")
         self.assertEqual(menu.uptime(2 * 86400 + 5 * 3600 + 59 * 60), "2 д 5 ч")
-
 
 if __name__ == "__main__":
     unittest.main()

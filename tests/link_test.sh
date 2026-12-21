@@ -1,5 +1,4 @@
 #!/bin/bash
-# link.sh must be safe to run twice and must never destroy a file it replaces.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 H=$(mktemp -d); trap 'rm -rf "$H"' EXIT
@@ -34,7 +33,6 @@ out=$("$REPO/scripts/link.sh" --home "$H" 2>&1)
 check "second run changes nothing"    '[ "$before" = "$(find "$H" | sort | md5sum)" ]'
 check "second run makes no backup"    '[ "$(ls -d "$H"/.config-backup-* | wc -l)" -eq 1 ]'
 
-# обновление со старой версии: основные цвета уже есть, а этих ещё не было
 rm "$H/.config/popups/colors.css"
 "$REPO/scripts/link.sh" --home "$H" >/dev/null 2>&1
 check "colours added by an update are generated" '[ -f "$H/.config/popups/colors.css" ]'
@@ -44,17 +42,12 @@ D=$(mktemp -d)
 check "dry run touches nothing"       '[ -z "$(ls -A "$D")" ]'
 rm -rf "$D"
 
-# install.sh и link.sh должны складывать старое в одну папку и в одном виде,
-# иначе команда отката из README возвращает не всё.
 H3=$(mktemp -d); mkdir -p "$H3/.config/kitty"; echo "mine" > "$H3/.config/kitty/kitty.conf"
 BACKUP_DIR="$H3/old" "$REPO/scripts/link.sh" --home "$H3" >/dev/null 2>&1
 check "backup goes where install.sh says" 'grep -qx mine "$H3/old/.config/kitty/kitty.conf"'
 check "install.sh keeps the same layout"  '! grep -qE "cp .*\\\$BACKUP_DIR/\"?\$" "$REPO/install.sh"'
 rm -rf "$H3"
 
-# ~/.config/waybar может уже быть симлинком на папку в репозитории (так делают
-# stow и ручная раскладка). Тогда файл в ~/.config и файл в репозитории — один
-# и тот же, и трогать его нельзя. Проверяем на копии репозитория.
 R2=$(mktemp -d); H2=$(mktemp -d)
 cp -r "$REPO"/{hypr,waybar,kitty,cava,wofi,popups,theme,scripts,fonts,wallust} "$R2/"
 mkdir -p "$H2/.config"; ln -s "$R2/waybar" "$H2/.config/waybar"

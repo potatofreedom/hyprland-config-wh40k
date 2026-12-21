@@ -1,5 +1,4 @@
 #!/bin/bash
-# В kitty приглашение берёт цвета из палитры терминала, в остальных — готовые.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 H=$(mktemp -d); trap 'rm -rf "$H"' EXIT

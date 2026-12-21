@@ -8,10 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "popups"))
 import apps  # noqa: E402
 
-
 def app(id, name, words=""):
     return apps.App(id, name, words)
-
 
 CODE = app("code.desktop", "Visual Studio Code", "Text Editor vscode code")
 CHROME = app("google-chrome.desktop", "Google Chrome", "Web Browser google-chrome-stable")
@@ -20,10 +18,8 @@ DESIGNER = app("designer.desktop", "Qt Widgets Designer", "code interface")
 FILES = app("thunar.desktop", "Файлы Thunar", "File Manager")
 ALL = [CHROME, CODE, DESIGNER, TELEGRAM, FILES]
 
-
 def names(query, usage=None):
     return [a.name for a in apps.search(ALL, query, usage or {})]
-
 
 class Search(unittest.TestCase):
     def test_empty_query_shows_everything_most_used_first(self):
@@ -32,7 +28,6 @@ class Search(unittest.TestCase):
         self.assertEqual(len(found), len(ALL))
 
     def test_name_beats_keywords(self):
-        # "code" есть и в словах Designer, даже если его запускали чаще
         self.assertEqual(names("code", {"designer.desktop": 99})[0], "Visual Studio Code")
 
     def test_start_of_any_word(self):
@@ -43,15 +38,14 @@ class Search(unittest.TestCase):
         self.assertEqual(names("tlgrm"), ["Telegram"])
 
     def test_wrong_keyboard_layout(self):
-        self.assertEqual(names("еудуп"), ["Telegram"])       # teleg
-        self.assertEqual(names("afqks")[0], "Файлы Thunar")  # файлы
+        self.assertEqual(names("еудуп"), ["Telegram"])
+        self.assertEqual(names("afqks")[0], "Файлы Thunar")
 
     def test_several_words(self):
         self.assertEqual(names("chrome goo"), ["Google Chrome"])
 
     def test_nothing_found(self):
         self.assertEqual(names("zzzz"), [])
-
 
 class State(unittest.TestCase):
     def setUp(self):
@@ -97,12 +91,10 @@ class State(unittest.TestCase):
         apps.save_pinned(self.home, [a.id for a in many])
         self.assertEqual(len(apps.favourites(self.home, many, {})), apps.SLOTS)
 
-
 class Terminal(unittest.TestCase):
     def test_field_codes_are_dropped(self):
         self.assertEqual(apps.argv("btop --x %U"), ["btop", "--x"])
         self.assertEqual(apps.argv('sh -c "echo 100%%" %f'), ["sh", "-c", "echo 100%"])
-
 
 if __name__ == "__main__":
     unittest.main()

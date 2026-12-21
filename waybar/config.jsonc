@@ -1,6 +1,3 @@
-// Иконки — глифы Lucide (fonts/lucide.ttf). Записаны как \uXXXX, потому что
-// сами символы в редакторе не видны; название иконки — в комментарии рядом.
-// Коды: https://lucide.dev/icons
 {
     "layer": "top",
     "position": "top",
@@ -28,22 +25,15 @@
 
     // ---------- слева ----------
 
-    // шестерёнка; перекрашивается в акцентный цвет при каждой смене обоев
     "image#brand": {
-        // через exec, потому что "path" не раскрывает ~
         "exec": "echo $HOME/.config/waybar/brand.svg",
         "size": 24,
-        // обязательно: без interval waybar 0.15 перерисовывает картинку каждую
-        // миллисекунду и панель вообще не появляется. По SIGUSR2 она и так обновится.
         "interval": 3600,
         "tooltip": false,
         "on-click": "~/.local/bin/launcher",
         "on-click-right": "~/.local/bin/wallpaper.sh random"
     },
 
-    // Стол один на все экраны (hypr/conf/desktops.lua): 3 на ноутбуке и 13 на
-    // втором экране — это один и тот же III. Пять первых видны всегда, это тоже
-    // задано там (persistent).
     "hyprland/workspaces": {
         "format": "{icon}",
         "format-icons": {
@@ -73,8 +63,6 @@
     },
 
     // ---------- центр ----------
-    // Часы — три модуля, чтобы у двоеточия был свой цвет.
-    // Щелчок по любому из них и по дате открывает календарь (popups/calendar_popup.py).
 
     "clock#hours": {
         "format": "{:%H}",
@@ -96,8 +84,6 @@
         "on-click": "~/.local/bin/calendar-popup"
     },
 
-    // "ПН 14". Для "MON 14" поставить en_US.UTF-8.
-    // (капсом делает awk: %^a у date кириллицу не поднимает)
     "custom/date": {
         "exec": "export LC_ALL=ru_RU.UTF-8; date +'%a %d' | awk '{ print toupper($0) }'",
         "interval": 60,
@@ -108,9 +94,7 @@
     // ---------- справа ----------
 
     "mpris": {
-        // music
         "format": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue122</span>  {dynamic}",
-        // pause
         "format-paused": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue12e</span>  {dynamic}",
         "dynamic-order": ["artist", "title"],
         "dynamic-len": 34,
@@ -120,12 +104,7 @@
         "on-scroll-down": "playerctl next"
     },
 
-    // Нагрузка: температура процессора и занятая память.
-    // Щелчок по любому из них открывает btop.
-
     "temperature": {
-        // Датчик ищется по устройству: номера hwmon меняются от загрузки к загрузке.
-        // Первый путь — Intel, второй — AMD.
         "hwmon-path-abs": [
             "/sys/devices/platform/coretemp.0/hwmon",
             "/sys/devices/pci0000:00/0000:00:18.3/hwmon"
@@ -134,7 +113,6 @@
         "interval": 3,
         "warning-threshold": 80,
         "critical-threshold": 95,
-        // thermometer
         "format": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue186</span> {temperatureC}°",
         "tooltip-format": "процессор: {temperatureC} °C",
         "on-click": "kitty --class float-term -e btop"
@@ -143,13 +121,11 @@
     "memory": {
         "interval": 3,
         "states": { "warning": 75, "critical": 90 },
-        // memory-stick
         "format": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue445</span> {used:0.1f}G",
         "tooltip-format": "память: {used:0.1f} из {total:0.1f} ГБ ({percentage}%)\nподкачка: {swapUsed:0.1f} из {swapTotal:0.1f} ГБ",
         "on-click": "kitty --class float-term -e btop"
     },
 
-    // иконки трея спрятаны за стрелкой и выезжают по наведению
     "group/tray": {
         "orientation": "inherit",
         "drawer": {
@@ -160,7 +136,6 @@
     },
 
     "custom/tray-arrow": {
-        // chevron-left
         "format": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue06e</span>",
         "tooltip": false
     },
@@ -173,16 +148,13 @@
     "hyprland/language": {
         "format-en": "EN",
         "format-ru": "RU",
-        // иначе в тесноте от него остаётся многоточие
         "min-length": 2,
         "tooltip": false
     },
 
     "wireplumber": {
         "format": "<span font_family='lucide' size='13pt' rise='-3.25pt'>{icon}</span> {volume}",
-        // volume-x
         "format-muted": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue1ac</span>",
-        // volume, volume-1, volume-2
         "format-icons": ["\ue1a9", "\ue1aa", "\ue1ab"],
         "tooltip-format": "{node_name}",
         "scroll-step": 5,
@@ -192,11 +164,8 @@
     },
 
     "network": {
-        // wifi
         "format-wifi": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue1ae</span>",
-        // ethernet-port
         "format-ethernet": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue620</span>",
-        // wifi-off
         "format-disconnected": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue1af</span>",
         "format-linked": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue1af</span>",
         "tooltip-format-wifi": "{essid}  {signalStrength}%\n{ipaddr}/{cidr}",
@@ -206,11 +175,8 @@
     },
 
     "bluetooth": {
-        // bluetooth
         "format": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue05c</span>",
-        // bluetooth-connected
         "format-connected": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue1b8</span>",
-        // bluetooth-off
         "format-off": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue1b9</span>",
         "format-disabled": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue1b9</span>",
         "tooltip-format": "{controller_alias}",
@@ -223,16 +189,13 @@
     "battery": {
         "states": { "warning": 30, "critical": 15 },
         "format": "<span font_family='lucide' size='13pt' rise='-3.25pt'>{icon}</span> {capacity}",
-        // battery-charging
         "format-charging": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue054</span> {capacity}",
         "format-plugged": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue054</span> {capacity}",
-        // battery-warning, battery-low, battery-medium, battery-full
         "format-icons": ["\ue3ac", "\ue056", "\ue057", "\ue055"],
         "tooltip-format": "{timeTo}\n{power:0.1f} W"
     },
 
     "custom/power": {
-        // power
         "format": "<span font_family='lucide' size='13pt' rise='-3.25pt'>\ue140</span>",
         "tooltip": false,
         "on-click": "~/.local/bin/power-menu"
